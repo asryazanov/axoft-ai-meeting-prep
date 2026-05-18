@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Partner Meeting Report Mockup",
+  "schemaVersion": 1,
+  "description": "Макет выходного отчёта ИИ-сервиса подготовки к встречам с партнёрами Axoft"
+}
+</script>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Axoft AI · Meeting Prep</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<style>
+:root{
+  --dark:#1e2849;--blue:#00adef;--green:#00b27c;--teal:#00b0bd;--gray:#f6f6f6;
+  --blue10:rgba(0,173,239,.10);--green10:rgba(0,178,124,.10);--teal10:rgba(0,176,189,.10);--dark8:rgba(30,40,73,.08);
+  --txt:#1e2849;--mid:#4a5568;--muted:#718096;--border:#e2e8f0;
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray);color:var(--txt);font-size:14px;}
+
+/* ── SCREENS ── */
+.screen{display:none;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══ LAUNCH ══ */
+.lh{padding:20px 28px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);}
+.ldots{display:flex;gap:5px;}
+.ldot{width:10px;height:10px;border-radius:50%;}
+.ltitle{color:white;font-size:15px;font-weight:700;}
+.lbody{display:flex;align-items:center;justify-content:center;padding:40px 20px;min-height:calc(100vh - 61px);}
+.lcard{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:36px 40px;width:100%;max-width:540px;}
+.lcard h2{color:white;font-size:22px;font-weight:700;margin-bottom:6px;}
+.lcard>p{color:rgba(255,255,255,.45);font-size:13px;margin-bottom:28px;line-height:1.5;}
+.fl{font-size:12px;font-weight:700;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+.sw{position:relative;margin-bottom:20px;}
+.si{width:100%;padding:12px 16px 12px 40px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:10px;color:white;font-size:14px;font-family:inherit;outline:none;transition:.2s;}
+.si::placeholder{color:rgba(255,255,255,.3);}
+.si:focus{border-color:var(--blue);background:rgba(0,173,239,.08);}
+.sico{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,.4);font-size:15px;}
+.ac{position:absolute;top:calc(100% + 4px);left:0;right:0;background:white;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:20;overflow:hidden;display:none;}
+.aci{padding:10px 14px;font-size:13px;color:var(--txt);cursor:pointer;display:flex;align-items:center;gap:8px;transition:.15s;}
+.aci:hover{background:var(--blue10);}
+.acm{font-size:11px;color:var(--muted);}
+.src-row{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;background:rgba(255,255,255,.06);border-radius:8px;margin-bottom:7px;cursor:pointer;transition:.2s;}
+.src-row:hover{background:rgba(255,255,255,.1);}
+.sri{display:flex;align-items:center;gap:10px;}
+.srn{font-size:13px;color:white;font-weight:500;}
+.srd{font-size:11px;color:rgba(255,255,255,.4);}
+.tog{width:36px;height:20px;border-radius:10px;background:rgba(255,255,255,.2);position:relative;transition:.2s;flex-shrink:0;}
+.tog.on{background:var(--blue);}
+.tog::after{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:white;transition:.2s;}
+.tog.on::after{left:19px;}
+.upbtn{display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.2);border-radius:8px;color:rgba(255,255,255,.45);font-size:12px;cursor:pointer;transition:.2s;margin-bottom:20px;}
+.upbtn:hover{border-color:var(--blue);color:var(--blue);}
+.upbtn.has{border-color:var(--green);color:var(--green);background:rgba(0,178,124,.08);}
+.genbtn{width:100%;padding:14px;background:var(--blue);color:white;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:.2s;display:flex;align-items:center;justify-content:center;gap:8px;}
+.genbtn:hover:not(:disabled){background:#00c3ff;transform:translateY(-1px);}
+.genbtn:disabled{opacity:.4;cursor:not-allowed;}
+
+/* ══ LOADING ══ */
+.lbox{text-align:center;padding:40px;width:100%;max-width:380px;}
+.lring{width:56px;height:56px;border:3px solid rgba(0,173,239,.15);border-top-color:var(--blue);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 20px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lpbar-wrap{height:4px;background:rgba(255,255,255,.1);border-radius:2px;margin:16px 0;overflow:hidden;}
+.lpbar{height:100%;background:linear-gradient(90deg,var(--blue),var(--teal));border-radius:2px;width:0%;transition:width .5s ease;}
+.lsteps{list-style:none;text-align:left;margin-top:16px;}
+.lsteps li{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:13px;color:rgba(255,255,255,.3);transition:.4s;border-bottom:1px solid rgba(255,255,255,.05);}
+.lsteps li:last-child{border-bottom:none;}
+.lsteps li.done{color:var(--green);}
+.lsteps li.act{color:white;}
+.lsi{font-size:13px;width:18px;text-align:center;flex-shrink:0;}
+
+/* success state */
+#lsuccess{animation:fadeIn .5s ease;}
+#lsuccess button{transition:transform .15s,box-shadow .15s;}
+#lsuccess button:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,173,239,.5)!important;}
+
+/* ══ KPI OP ROW ══ */
+.kop{position:relative;padding-top:14px;}
+.kopico{font-size:18px;margin-bottom:6px;}
+.kop-b{border-top-color:var(--blue);}
+.kop-t{border-top-color:var(--teal);}
+.kop-g{border-top-color:var(--green);}
+.kop-d{border-top-color:var(--dark);}
+
+/* ══ FORECAST DIRECTION ══ */
+.frow-dir{display:flex;flex-direction:column;gap:14px;}
+.fdir{}
+.fdir-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.fdir-name{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--dark);}
+.fdir-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;display:inline-block;}
+.fdir-vals{display:flex;align-items:center;gap:8px;}
+.fdir-sum{font-size:14px;font-weight:700;color:var(--dark);}
+.fdir-pct{font-size:11px;color:var(--muted);background:var(--gray);padding:2px 7px;border-radius:10px;font-weight:600;}
+.fdir-bar-wrap{height:9px;background:var(--border);border-radius:5px;overflow:hidden;margin-bottom:4px;}
+.fdir-bar{height:100%;border-radius:5px;transition:width .8s ease;}
+.fdir-sub{font-size:11px;color:var(--muted);}
+
+/* ══ NAV ══ */
+.rnav{position:sticky;top:0;z-index:100;background:var(--dark);display:flex;align-items:center;overflow-x:auto;scrollbar-width:none;border-bottom:2px solid rgba(255,255,255,.07);}
+.rnav::-webkit-scrollbar{display:none;}
+.rnl{color:white;font-size:12px;font-weight:700;padding:0 14px 0 16px;border-right:1px solid rgba(255,255,255,.12);white-space:nowrap;flex-shrink:0;}
+.ntab{padding:14px 13px;font-size:12px;font-weight:600;color:rgba(255,255,255,.4);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:.2s;white-space:nowrap;flex-shrink:0;}
+.ntab:hover{color:rgba(255,255,255,.75);}
+.ntab.act{color:var(--blue);border-bottom-color:var(--blue);}
+.nright{margin-left:auto;display:flex;align-items:center;gap:6px;padding:0 12px;flex-shrink:0;}
+.pctr{display:flex;align-items:center;gap:5px;background:var(--green10);border:1px solid rgba(0,178,124,.4);border-radius:20px;padding:4px 10px;}
+.pctrl{font-size:11px;color:var(--green);font-weight:600;}
+.pctrv{font-size:13px;font-weight:700;color:var(--green);}
+.timer-box{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.06);border-radius:20px;padding:4px 10px;cursor:pointer;transition:.2s;}
+.timer-box:hover{background:rgba(255,255,255,.1);}
+.timer-box.running .timer-val{color:var(--blue);}
+.timer-val{font-size:12px;font-weight:700;color:rgba(255,255,255,.6);font-variant-numeric:tabular-nums;min-width:40px;}
+.nbtn{padding:5px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:20px;color:rgba(255,255,255,.55);font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;transition:.2s;white-space:nowrap;}
+.nbtn:hover{background:rgba(255,255,255,.13);color:white;}
+.pdf-btn{padding:5px 12px;background:rgba(0,173,239,.15);border:1px solid rgba(0,173,239,.35);border-radius:20px;color:var(--blue);font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;transition:.2s;white-space:nowrap;display:flex;align-items:center;gap:4px;}
+.pdf-btn:hover{background:var(--blue);color:white;}
+
+/* ══ REPORT ══ */
+.rc{max-width:980px;margin:0 auto;padding:20px;}
+.ptitle{padding:14px 0 10px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;}
+.ptitle h1{font-size:20px;font-weight:700;color:var(--dark);}
+.ptitle span{font-size:12px;color:var(--muted);}
+.rs{scroll-margin-top:52px;}
+
+/* progress bar */
+.prog-wrap{background:white;border-radius:10px;padding:14px 20px;margin-bottom:14px;box-shadow:0 1px 4px var(--dark8);display:flex;align-items:center;gap:14px;}
+.prog-label{font-size:12px;color:var(--muted);white-space:nowrap;}
+.prog-bar{flex:1;height:7px;background:var(--border);border-radius:4px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--teal));border-radius:4px;transition:.4s;}
+.prog-count{font-size:12px;font-weight:700;color:var(--teal);white-space:nowrap;}
+
+/* kpi */
+.krow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px;}
+.kcard{background:white;border-radius:10px;padding:16px;box-shadow:0 1px 4px var(--dark8);border-top:3px solid var(--blue);}
+.kcard:nth-child(2){border-top-color:var(--teal);}
+.kcard:nth-child(3){border-top-color:var(--dark);}
+.kcard:nth-child(4){border-top-color:var(--green);}
+.kl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;}
+.kv{font-size:21px;font-weight:700;color:var(--dark);line-height:1;margin-bottom:3px;}
+.kd{font-size:12px;font-weight:600;}
+.up{color:var(--green);}.neu{color:var(--muted);}
+
+/* charts */
+.crow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+.cbox{background:white;border-radius:10px;padding:16px;box-shadow:0 1px 4px var(--dark8);}
+.ctitle2{font-size:12px;font-weight:600;color:var(--mid);margin-bottom:10px;}
+.cwrap{position:relative;height:150px;}
+
+/* card */
+.card{background:white;border-radius:10px;padding:20px;box-shadow:0 1px 4px var(--dark8);margin-bottom:14px;}
+.ctit{font-size:15px;font-weight:700;color:var(--dark);display:flex;align-items:center;gap:8px;margin-bottom:3px;}
+.csub{font-size:12px;color:var(--muted);margin-bottom:14px;}
+.ico{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.div{height:1px;background:var(--border);margin:0 0 14px;}
+
+/* tags */
+.tag{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500;}
+.tb{background:var(--blue10);color:#0077aa;}
+.tg{background:var(--green10);color:#007a55;}
+.tt{background:var(--teal10);color:#007a83;}
+.to{background:#fff7ed;color:#c05e00;}
+.tgr{background:#f1f5f9;color:#64748b;}
+.tags{display:flex;flex-wrap:wrap;gap:5px;}
+
+/* filter */
+.fbar{display:flex;align-items:center;gap:6px;margin-bottom:14px;flex-wrap:wrap;}
+.fbl{font-size:11px;color:var(--muted);}
+.fb{padding:4px 12px;border-radius:20px;border:1px solid var(--border);background:white;font-size:11px;font-weight:600;color:var(--mid);cursor:pointer;font-family:inherit;transition:.2s;}
+.fb:hover{border-color:var(--blue);color:var(--blue);}
+.fb.on{background:var(--blue);border-color:var(--blue);color:white;}
+
+/* role scenarios */
+.role-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0 0 20px;}
+.role-btn{padding:10px 8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:10px;color:rgba(255,255,255,.68);font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;transition:.2s;text-align:center;min-height:52px;display:flex;align-items:center;justify-content:center;line-height:1.25;}
+.role-btn:hover{border-color:var(--blue);color:white;background:rgba(0,173,239,.10);}
+.role-btn.on{background:var(--blue);border-color:var(--blue);color:white;box-shadow:0 0 0 2px rgba(0,173,239,.20);}
+.scenario-grid{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:12px;}
+.scenario-box{background:var(--gray);border-radius:8px;padding:12px;border-left:3px solid var(--blue);}
+.scenario-box:nth-child(2){border-left-color:var(--teal);}
+.scenario-box:nth-child(3){border-left-color:var(--green);}
+.scenario-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;font-weight:700;margin-bottom:6px;}
+.scenario-main{font-size:13px;font-weight:700;color:var(--dark);line-height:1.35;margin-bottom:6px;}
+.scenario-text{font-size:12px;color:var(--mid);line-height:1.45;}
+.scenario-list{display:flex;flex-wrap:wrap;gap:5px;}
+.scenario-list span{font-size:11px;background:white;border:1px solid var(--border);border-radius:18px;padding:3px 8px;color:var(--mid);font-weight:600;}
+
+/* hyp */
+.hlist{display:flex;flex-direction:column;gap:10px;}
+.hcard{border:1px solid var(--border);border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:12px;transition:.2s;}
+.hcard.p1{border-left:4px solid var(--blue);}
+.hcard.p2{border-left:4px solid var(--teal);}
+.hcard.p3{border-left:4px solid var(--muted);}
+.hcard.sel{background:#f0fbff;box-shadow:0 0 0 2px var(--blue);}
+.hcard.hid{display:none;}
+.hp{font-size:13px;font-weight:700;color:var(--dark);margin-bottom:2px;}
+.hv{font-size:11px;color:var(--muted);margin-bottom:8px;}
+.hlog{font-size:12px;color:var(--mid);line-height:1.5;background:var(--gray);border-radius:6px;padding:8px 10px;margin-bottom:8px;}
+.hlog strong{color:var(--dark);}
+.hr{text-align:right;min-width:118px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;}
+.pb{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+.pb.p1{background:var(--blue10);color:#0077aa;}
+.pb.p2{background:var(--teal10);color:#007a83;}
+.pb.p3{background:#f1f5f9;color:#64748b;}
+.pot{font-size:11px;color:var(--muted);text-align:right;}
+.pot strong{font-size:14px;color:var(--green);font-weight:700;display:block;}
+.abtn{padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:white;font-size:11px;font-weight:600;color:var(--mid);cursor:pointer;font-family:inherit;transition:.2s;white-space:nowrap;}
+.abtn:hover{border-color:var(--blue);color:var(--blue);}
+.abtn.added{background:var(--blue);border-color:var(--blue);color:white;}
+
+/* clients */
+.clcard{border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:10px;transition:.2s;}
+.clh{background:var(--gray);padding:12px 16px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;cursor:pointer;user-select:none;transition:.2s;}
+.clh:hover{background:#eaecf0;}
+.clnum{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;background:var(--dark);color:white;border-radius:50%;font-size:10px;font-weight:700;flex-shrink:0;margin-right:5px;}
+.cln{font-size:13px;font-weight:700;color:var(--dark);display:flex;align-items:center;margin-bottom:5px;}
+.clm{display:flex;flex-wrap:wrap;gap:5px;}
+.cb{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500;}
+.cbi{background:var(--green10);color:#007a55;}
+.cbs{background:#f1f5f9;color:#475569;}
+.cbr{background:var(--teal10);color:#007a83;}
+.clrv{font-size:15px;font-weight:700;color:var(--dark);}
+.clrl{font-size:11px;color:var(--muted);}
+.chev{font-size:14px;color:var(--muted);transition:.3s ease;flex-shrink:0;}
+.clbody{display:none;padding:14px 16px;border-top:1px solid var(--border);}
+.clbody.open{display:grid;grid-template-columns:200px 1fr;gap:16px;}
+.bt{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:8px;}
+.ali{display:flex;align-items:flex-start;gap:6px;margin-bottom:6px;font-size:12px;color:var(--mid);line-height:1.4;}
+.ald{width:6px;height:6px;border-radius:50%;background:var(--blue);flex-shrink:0;margin-top:4px;}
+.src{font-size:10px;padding:1px 5px;border-radius:4px;font-weight:700;margin-left:3px;}
+.sa{background:var(--blue10);color:#0077aa;}
+.sp2{background:var(--green10);color:#007a55;}
+.se{background:#fef9c3;color:#854d0e;}
+.chlist{display:flex;flex-direction:column;gap:7px;}
+.chy{background:var(--gray);border-radius:7px;padding:9px 11px;border-left:3px solid var(--blue);display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start;}
+.chy.tl{border-left-color:var(--teal);}
+.chyp2{font-size:12px;font-weight:700;color:var(--dark);margin-bottom:2px;}
+.chyr{font-size:11px;color:var(--muted);line-height:1.4;}
+.chyr em{color:var(--mid);font-style:normal;font-weight:600;}
+.chyv{font-size:12px;font-weight:700;color:var(--green);white-space:nowrap;}
+.chabtn{margin-top:5px;padding:4px 10px;border-radius:20px;border:1px solid var(--border);background:white;font-size:10px;font-weight:600;color:var(--mid);cursor:pointer;font-family:inherit;transition:.2s;white-space:nowrap;}
+.chabtn:hover{border-color:var(--teal);color:var(--teal);}
+.chabtn.added{background:var(--teal);border-color:var(--teal);color:white;}
+
+/* gaps */
+.glist{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.gcard{border:1.5px dashed var(--blue);border-radius:8px;padding:12px;transition:.3s;}
+.gcard.disc{border-color:var(--green);border-style:solid;background:var(--green10);}
+.ghd{display:flex;justify-content:space-between;align-items:start;margin-bottom:5px;}
+.gnm{font-size:13px;font-weight:700;color:var(--dark);}
+.gsz{font-size:11px;font-weight:700;color:var(--blue);}
+.gds{font-size:11px;color:var(--muted);line-height:1.4;margin-bottom:8px;}
+.gbtn{padding:4px 12px;border-radius:20px;border:1px solid var(--blue);background:white;font-size:11px;font-weight:600;color:var(--blue);cursor:pointer;font-family:inherit;transition:.2s;}
+.gbtn:hover{background:var(--blue);color:white;}
+.gbtn.added{background:var(--green);border-color:var(--green);color:white;}
+
+/* trends */
+.tlist{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.tcard{background:linear-gradient(135deg,var(--teal10),var(--blue10));border-radius:8px;padding:14px;border:1px solid rgba(0,176,189,.2);transition:.3s;}
+.tcard.disc{background:linear-gradient(135deg,var(--green10),rgba(0,178,124,.05));border-color:rgba(0,178,124,.3);}
+.tnm{font-size:13px;font-weight:700;color:var(--dark);margin-bottom:4px;}
+.tds{font-size:11px;color:var(--mid);line-height:1.45;margin-bottom:6px;}
+.tft{font-size:11px;color:var(--teal);font-weight:700;margin-bottom:8px;}
+.tbtn{padding:4px 12px;border-radius:20px;border:1px solid var(--teal);background:white;font-size:11px;font-weight:600;color:var(--teal);cursor:pointer;font-family:inherit;transition:.2s;}
+.tbtn:hover{background:var(--teal);color:white;}
+.tbtn.added{background:var(--green);border-color:var(--green);color:white;}
+
+/* agenda */
+.alist{display:flex;flex-direction:column;gap:7px;margin-bottom:16px;}
+.aitem{border-radius:8px;overflow:hidden;border:1px solid var(--border);transition:.25s;}
+.aitem.done-item{opacity:.6;}
+.aitem-top{display:grid;grid-template-columns:26px 1fr auto auto;gap:8px;align-items:start;padding:10px 12px;background:white;cursor:pointer;}
+.aitem.done-item .aitem-top{background:#f0fdf4;}
+.anum{width:22px;height:22px;background:var(--dark);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:1px;}
+.aitem.done-item .anum{background:var(--green);}
+.atit{font-size:13px;font-weight:600;color:var(--dark);}
+.aitem.done-item .atit{text-decoration:line-through;color:var(--muted);}
+.anote-txt{font-size:12px;color:var(--muted);margin-top:2px;}
+.acheck{width:20px;height:20px;border:2px solid var(--border);border-radius:5px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;flex-shrink:0;margin-top:1px;}
+.acheck:hover{border-color:var(--green);}
+.acheck.done{background:var(--green);border-color:var(--green);color:white;font-size:11px;}
+.anote-expand{font-size:11px;color:var(--muted);cursor:pointer;flex-shrink:0;margin-top:3px;padding:2px 6px;border-radius:4px;transition:.2s;}
+.anote-expand:hover{background:var(--gray);}
+.anote-body{display:none;padding:0 12px 10px 46px;background:white;}
+.anote-body.open{display:block;}
+.anote-input{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:12px;font-family:inherit;color:var(--txt);outline:none;resize:none;transition:.2s;}
+.anote-input:focus{border-color:var(--blue);}
+
+/* src legend */
+.srclg{display:flex;gap:12px;margin-bottom:14px;font-size:11px;color:var(--muted);flex-wrap:wrap;}
+.srclg span{display:flex;align-items:center;gap:4px;}
+
+/* summary */
+.summary-panel{background:var(--dark);border-radius:10px;padding:20px;margin-top:14px;display:none;}
+.summary-panel.show{display:block;}
+.sp-title{color:white;font-size:14px;font-weight:700;margin-bottom:12px;}
+.sp-content{font-size:12px;color:rgba(255,255,255,.75);line-height:1.8;white-space:pre-wrap;background:rgba(255,255,255,.05);border-radius:8px;padding:12px 14px;margin-bottom:12px;font-family:monospace;}
+.sp-actions{display:flex;gap:8px;}
+.sp-btn{padding:8px 16px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:.2s;}
+.sp-copy{background:var(--blue);color:white;}
+.sp-copy:hover{background:#00c3ff;}
+.sp-close{background:rgba(255,255,255,.1);color:rgba(255,255,255,.7);}
+.sp-close:hover{background:rgba(255,255,255,.18);}
+
+.finish-btn{width:100%;padding:12px;background:var(--green);color:white;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:.2s;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px;}
+.finish-btn:hover{background:#00c98a;}
+
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.qi{background:var(--gray);border-radius:6px;padding:10px 12px;font-size:12px;color:var(--mid);line-height:1.4;border-left:3px solid var(--teal);}
+
+/* toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--dark);color:white;padding:9px 20px;border-radius:24px;font-size:13px;font-weight:600;z-index:9998;opacity:0;transition:.3s;pointer-events:none;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* dot */
+.dot{width:4px;height:4px;border-radius:50%;display:inline-block;}
+
+/* ══ PRINT / PDF ══ */
+@media print{
+  .toast,.rnav,.nbtn,.pdf-btn,.abtn,.gbtn,.tbtn,.chabtn,.finish-btn,.summary-panel,.fbar,.acheck,.anote-expand,.anote-body,.prog-wrap,.timer-box,.pctr{display:none!important;}
+  #s-loading,#s-launch{display:none!important;}
+  #s-report{display:block!important;}
+  body{background:white!important;font-size:12px;}
+  .rc{max-width:100%;padding:0;}
+  .krow{grid-template-columns:repeat(4,1fr);gap:8px;}
+  .crow{grid-template-columns:1fr 1fr;gap:8px;}
+  .glist{grid-template-columns:repeat(3,1fr);}
+  .tlist{grid-template-columns:1fr 1fr;}
+  .qgrid{grid-template-columns:1fr 1fr;}
+  .card,.cbox,.kcard{box-shadow:none;border:1px solid #e2e8f0;break-inside:avoid;}
+  .clbody{display:grid!important;grid-template-columns:180px 1fr;gap:12px;}
+  .hcard{break-inside:avoid;}
+  .aitem-top{background:white!important;}
+  .aitem.done-item .aitem-top{background:#f0fdf4!important;}
+  #sec-cli{page-break-before:always;}
+  #sec-gap{page-break-before:always;}
+  #sec-ag{page-break-before:always;}
+  .ptitle{padding:8px 0;}
+  .print-header{display:flex!important;}
+  .pdf-report-header{display:block!important;}
+}
+.print-header{display:none;justify-content:space-between;align-items:center;padding:12px 0 16px;border-bottom:2px solid var(--dark);margin-bottom:16px;}
+.pdf-report-header{display:none;}
+
+/* mobile */
+@media(max-width:640px){
+  .krow{grid-template-columns:1fr 1fr;}
+  .crow,.tlist,.qgrid,.scenario-grid{grid-template-columns:1fr;}
+  .role-grid{grid-template-columns:1fr 1fr;}
+  .glist{grid-template-columns:1fr;}
+  .clbody.open{grid-template-columns:1fr;}
+  .hcard{grid-template-columns:1fr;}
+  .hr{flex-direction:row;flex-wrap:wrap;text-align:left;}
+  .lcard{padding:24px 20px;}
+  .rc{padding:12px;}
+  .nright{gap:4px;}
+}
+
+/* vendor breakdown under donut */
+.cat-breakdown{margin-top:12px;display:flex;flex-direction:column;gap:6px;}
+.cat-row{display:flex;align-items:flex-start;gap:8px;}
+.cat-dot{width:10px;height:10px;border-radius:50%;margin-top:3px;flex-shrink:0;}
+.cat-info{flex:1;}
+.cat-name{font-size:11px;font-weight:700;color:var(--dark);}
+.cat-cls{font-size:10px;color:#555;margin-top:1px;}
+.cat-vend{font-size:10px;color:var(--blue);font-style:italic;margin-top:1px;}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- ══════════ LAUNCH ══════════ -->
+<div id="s-launch" style="display:block;min-height:100vh;background:var(--dark);">
+  <div class="lh">
+    <div class="ldots"><div class="ldot" style="background:var(--blue)"></div><div class="ldot" style="background:var(--green)"></div><div class="ldot" style="background:var(--teal)"></div></div>
+    <div class="ltitle">Axoft AI · Meeting Prep</div>
+  </div>
+  <div class="lbody">
+    <div class="lcard">
+      <h2>Подготовка к встрече</h2>
+      <p>Введите партнёра, выберите источники данных — и получите готовый аналитический пакет за 30 секунд</p>
+      <div class="fl">Партнёр</div>
+      <div class="sw">
+        <span class="sico">🔍</span>
+        <input type="text" class="si" id="pInput" placeholder="Начните вводить название компании..." autocomplete="off" oninput="onPI(this.value)" onblur="setTimeout(()=>{document.getElementById('acd').style.display='none'},160)">
+        <div class="ac" id="acd">
+          <div class="aci" onclick="selP('ООО «Техносфера»')"><span>🏢</span><div><div style="font-weight:600">ООО «Техносфера»</div><div class="acm">Реселлер · Екатеринбург · Оборот 1,2 млрд</div></div></div>
+          <div class="aci" onclick="selP('АО «ИТ-Групп»')"><span>🏢</span><div><div style="font-weight:600">АО «ИТ-Групп»</div><div class="acm">Экспертный партнёр · Москва · Оборот 118 млн</div></div></div>
+          <div class="aci" onclick="selP('ООО «ЦифраТех»')"><span>🏢</span><div><div style="font-weight:600">ООО «ЦифраТех»</div><div class="acm">Реселлер · Новосибирск · Оборот 29 млн</div></div></div>
+        </div>
+      </div>
+      <div class="fl">Сценарий подготовки</div>
+      <div class="role-grid" id="roleGrid">
+        <button class="role-btn on" data-role="partner" onclick="selectRole('partner',this)">Партнёрский менеджер</button>
+        <button class="role-btn" data-role="security" onclick="selectRole('security',this)">SDM ИБ</button>
+        <button class="role-btn" data-role="infra" onclick="selectRole('infra',this)">SDM инфраструктура</button>
+        <button class="role-btn" data-role="hardware" onclick="selectRole('hardware',this)">SDM железо</button>
+        <button class="role-btn" data-role="industry" onclick="selectRole('industry',this)">BDM промышленность</button>
+      </div>
+      <div class="fl">Источники данных</div>
+      <div style="margin-bottom:20px;">
+        <div class="src-row" onclick="togSrc(this)"><div class="sri"><span style="font-size:16px">📊</span><div><div class="srn">CRM / ERP Axoft</div><div class="srd">История продаж за 24 месяца</div></div></div><div class="tog on"></div></div>
+        <div class="src-row" onclick="togSrc(this)"><div class="sri"><span style="font-size:16px">🌐</span><div><div class="srn">Внешние источники</div><div class="srd">Тендеры, ФСТЭК, новости, ЕГРЮЛ</div></div></div><div class="tog on"></div></div>
+      </div>
+      <div class="fl">Файл партнёра (опционально)</div>
+      <div class="upbtn" id="upBtn" onclick="simUpload()"><span id="upIco">📎</span><span id="upTxt">Загрузить историю продаж партнёра (.xlsx, .csv)</span></div>
+      <button class="genbtn" id="genBtn" onclick="startGen()" disabled><span>✦</span>Сформировать пакет для встречи</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ LOADING ══════════ -->
+<div id="s-loading" style="display:none;min-height:100vh;background:var(--dark);align-items:center;justify-content:center;">
+  <div class="lbox">
+
+    <!-- Шаги загрузки -->
+    <div id="lload-content">
+      <div class="lring"></div>
+      <div style="color:white;font-size:16px;font-weight:700;margin-bottom:4px;">Формирую пакет для встречи</div>
+      <div style="color:rgba(255,255,255,.4);font-size:13px;" id="lpn"></div>
+      <div class="lpbar-wrap"><div class="lpbar" id="lpbar"></div></div>
+      <ul class="lsteps" id="lsteps">
+        <li id="ls0"><span class="lsi">○</span>Загружаю данные CRM Axoft</li>
+        <li id="ls1"><span class="lsi">○</span>Анализирую историю продаж</li>
+        <li id="ls2"><span class="lsi">○</span>Сопоставляю данные партнёра</li>
+        <li id="ls3"><span class="lsi">○</span>Обогащаю внешними источниками</li>
+        <li id="ls4"><span class="lsi">○</span>Генерирую гипотезы по клиентам</li>
+        <li id="ls5"><span class="lsi">○</span>Формирую сценарий встречи</li>
+      </ul>
+    </div>
+
+    <!-- Success state — появляется после завершения шагов -->
+    <div id="lsuccess" style="display:none;text-align:center;">
+      <div style="font-size:60px;margin-bottom:18px;filter:drop-shadow(0 0 24px rgba(0,178,124,.7));">✓</div>
+      <div style="color:white;font-size:20px;font-weight:700;margin-bottom:8px;">Пакет готов</div>
+      <div style="color:rgba(255,255,255,.5);font-size:13px;margin-bottom:28px;line-height:1.6;">
+        Открываю отчёт через <span id="lcnt" style="color:#00b27c;font-weight:700;font-size:18px;">2</span> сек…<br>
+        <span style="font-size:11px;">или нажмите кнопку прямо сейчас</span>
+      </div>
+      <button onclick="showReport()" style="background:linear-gradient(135deg,#00adef,#00b27c);color:white;border:none;padding:15px 40px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 24px rgba(0,173,239,.45);letter-spacing:.3px;font-family:inherit;">
+        Открыть отчёт →
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════ REPORT ══════════ -->
+<div id="s-report" style="display:none;">
+
+  <!-- PDF header (print only) -->
+  <div class="print-header" id="pdfHeader" style="max-width:980px;margin:0 auto;padding:16px 20px 0;">
+    <div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+        <div style="display:flex;gap:4px;"><div style="width:8px;height:8px;border-radius:50%;background:#00adef"></div><div style="width:8px;height:8px;border-radius:50%;background:#00b27c"></div><div style="width:8px;height:8px;border-radius:50%;background:#00b0bd"></div></div>
+        <span style="font-size:13px;font-weight:700;color:#1e2849;">Axoft AI · Meeting Prep</span>
+      </div>
+      <div style="font-size:18px;font-weight:700;color:#1e2849;" id="pdfTitle"></div>
+    </div>
+    <div style="text-align:right;font-size:11px;color:#718096;">
+      <div id="pdfDate"></div>
+      <div>Данные: CRM Axoft + внешние источники</div>
+    </div>
+  </div>
+
+  <!-- Sticky nav -->
+  <div class="rnav" id="repNav">
+    <div class="rnl">✦ Axoft AI</div>
+    <div class="ntab act" data-sec="sec-ov" onclick="goSec('sec-ov',this)">Обзор</div>
+    <div class="ntab" data-sec="sec-hyp" onclick="goSec('sec-hyp',this)">Гипотезы</div>
+    <div class="ntab" data-sec="sec-cli" onclick="goSec('sec-cli',this)">Клиенты</div>
+    <div class="ntab" data-sec="sec-gap" onclick="goSec('sec-gap',this)">Пробелы</div>
+    <div class="ntab" data-sec="sec-ag" onclick="goSec('sec-ag',this)">Повестка</div>
+    <div class="nright">
+      <div class="pctr"><span class="pctrl">В повестке:</span><span class="pctrv" id="pcv">0 млн</span></div>
+      <div class="timer-box" id="timerBox" onclick="toggleTimer()" title="Таймер встречи"><span style="font-size:11px">⏱</span><span class="timer-val" id="timerVal">00:00</span></div>
+      <button class="pdf-btn" onclick="exportPDF()">⬇ PDF</button>
+      <button class="nbtn" onclick="goBack()">← Новый</button>
+    </div>
+  </div>
+
+  <div class="rc">
+    <div class="ptitle"><h1 id="repT"></h1><span id="repDate"></span></div>
+
+    <!-- progress -->
+    <div class="prog-wrap">
+      <span class="prog-label">Прогресс встречи:</span>
+      <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+      <span class="prog-count" id="progCount">0 / 0 пунктов</span>
+    </div>
+
+    <!-- OVERVIEW -->
+    <div class="rs" id="sec-ov">
+      <!-- Ряд 1 — базовые KPI -->
+      <div class="krow">
+        <div class="kcard"><div class="kl">Оборот через Axoft (YTD)</div><div class="kv">8,76 млн</div><div class="kd neu">факт Q1 2026, рост с Q2</div></div>
+        <div class="kcard"><div class="kl">Активных вендоров</div><div class="kv">12</div><div class="kd neu">из 35 в портфеле Axoft</div></div>
+        <div class="kcard"><div class="kl">Общий оборот партнёра</div><div class="kv">1,2 млрд</div><div class="kd neu">Доля Axoft: 46% (прогноз)</div></div>
+        <div class="kcard"><div class="kl">Потенциал расширения</div><div class="kv">+220 млн</div><div class="kd up">↑ продукты вне Axoft</div></div>
+      </div>
+      <!-- Ряд 2 — операционные метрики с начала года -->
+      <div class="krow">
+        <div class="kcard kop kop-b"><div class="kopico">🧾</div><div class="kl">Счетов с начала года</div><div class="kv">8</div><div class="kd neu">выставлено счетов</div></div>
+        <div class="kcard kop kop-t"><div class="kopico">📂</div><div class="kl">Открытых ВС</div><div class="kv">151</div><div class="kd neu">возможных сделок на сегодня</div></div>
+        <div class="kcard kop kop-g"><div class="kopico">🧪</div><div class="kl">Пилотов с начала года</div><div class="kv">2</div><div class="kd neu">запущено пилотов</div></div>
+        <div class="kcard kop kop-d"><div class="kopico">📈</div><div class="kl">Прогноз до конца года</div><div class="kv" style="font-size:17px;">558,9 млн</div><div class="kd up">↑ план на 2026</div></div>
+      </div>
+      <!-- Прогноз по направлениям -->
+      <div class="card" style="margin-bottom:14px;">
+        <div class="ctit" style="margin-bottom:14px;"><div class="ico" style="background:var(--blue10)">📊</div>Прогноз по направлениям до конца 2026</div>
+        <div class="frow-dir">
+          <div class="fdir">
+            <div class="fdir-head">
+              <div class="fdir-name"><span class="fdir-dot" style="background:var(--blue)"></span>ИБ</div>
+              <div class="fdir-vals"><span class="fdir-sum">268 млн</span><span class="fdir-pct">48%</span></div>
+            </div>
+            <div class="fdir-bar-wrap"><div class="fdir-bar" style="width:48%;background:var(--blue)"></div></div>
+            <div class="fdir-sub">Антивирус, SIEM, PAM, DLP, OT Security</div>
+          </div>
+          <div class="fdir">
+            <div class="fdir-head">
+              <div class="fdir-name"><span class="fdir-dot" style="background:var(--teal)"></span>ИТ</div>
+              <div class="fdir-vals"><span class="fdir-sum">198 млн</span><span class="fdir-pct">35%</span></div>
+            </div>
+            <div class="fdir-bar-wrap"><div class="fdir-bar" style="width:35%;background:var(--teal)"></div></div>
+            <div class="fdir-sub">Инфраструктура, ITAM, ОС, СУБД, лицензии</div>
+          </div>
+          <div class="fdir">
+            <div class="fdir-head">
+              <div class="fdir-name"><span class="fdir-dot" style="background:var(--green)"></span>Железо</div>
+              <div class="fdir-vals"><span class="fdir-sum">92 млн</span><span class="fdir-pct">17%</span></div>
+            </div>
+            <div class="fdir-bar-wrap"><div class="fdir-bar" style="width:17%;background:var(--green)"></div></div>
+            <div class="fdir-sub">Серверы, СХД, сетевое оборудование</div>
+          </div>
+        </div>
+      </div>
+      <div class="crow">
+        <div class="cbox"><div class="ctitle2">Динамика оборота по кварталам, млн руб.</div><div class="cwrap"><canvas id="cR"></canvas></div></div>
+        <div class="cbox">
+          <div class="ctitle2">Структура продаж по категориям</div>
+          <div class="cwrap"><canvas id="cM"></canvas></div>
+          <div class="cat-breakdown">
+            <div class="cat-row cat-ib"><div class="cat-dot" style="background:#00adef"></div><div class="cat-info"><div class="cat-name">ИБ-ПО · 42%</div><div class="cat-cls">SIEM · PAM · DLP · NGFW · OT Security</div><div class="cat-vend">RUSIEM, Avanpost, INFOWATCH, Ideco, infotecs</div></div></div>
+            <div class="cat-row cat-it"><div class="cat-dot" style="background:#00b0bd"></div><div class="cat-info"><div class="cat-name">Инфраструктура · 28%</div><div class="cat-cls">ОС · СУБД · Виртуализация · Резервное копирование</div><div class="cat-vend">Группа Астра, Postgres Pro, BASIS, МойОфис</div></div></div>
+            <div class="cat-row cat-hw"><div class="cat-dot" style="background:#00b27c"></div><div class="cat-info"><div class="cat-name">Hardware · 18%</div><div class="cat-cls">Серверы · СХД · Сетевое оборудование</div><div class="cat-vend">Depo, Kraftway, Гравитон, Eltex</div></div></div>
+            <div class="cat-row cat-os"><div class="cat-dot" style="background:#1e2849"></div><div class="cat-info"><div class="cat-name">Лицензии ОС/ПО · 12%</div><div class="cat-cls">CAD/САПР · ITAM · RPA · Офисное ПО</div><div class="cat-vend">Аскон, Колибри-АРМ, Primo RPA, CONTENT AI</div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ctit"><div class="ico" style="background:var(--blue10)">🧭</div>Сценарий роли: <span id="roleTitle">Партнёрский менеджер</span></div>
+        <div class="csub" id="roleSubtitle">Фокус на росте совместного бизнеса, консолидации оборота и согласовании next steps.</div>
+        <div class="scenario-grid">
+          <div class="scenario-box">
+            <div class="scenario-label">Фокус встречи</div>
+            <div class="scenario-main" id="roleFocus">Найти 3–5 совместных возможностей с понятным владельцем и сроком.</div>
+            <div class="scenario-text" id="roleEvidence">Сравнить данные Axoft и партнёра, показать белые пятна, выбрать гипотезы с максимальным потенциалом.</div>
+          </div>
+          <div class="scenario-box">
+            <div class="scenario-label">Шаблоны рекомендаций</div>
+            <div class="scenario-list" id="roleTemplates">
+              <span>консолидация через Axoft</span><span>кросс-сейл по клиентам</span><span>фокусные вендоры</span>
+            </div>
+          </div>
+          <div class="scenario-box">
+            <div class="scenario-label">Кого позвать</div>
+            <div class="scenario-main" id="roleExperts">SDM ИБ, SDM инфраструктуры, вендор-менеджер</div>
+            <div class="scenario-text" id="roleOutcome">Ожидаемый результат: согласованный список возможностей и первые действия после встречи.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HYPOTHESES -->
+    <div class="rs" id="sec-hyp">
+      <div class="card">
+        <div class="ctit"><div class="ico" style="background:var(--blue10)">🎯</div>Гипотезы на уровне партнёра</div>
+        <div class="csub">Выберите гипотезы — они автоматически попадут в повестку встречи</div>
+        <div class="fbar">
+          <span class="fbl">Фильтр:</span>
+          <button class="fb on" onclick="fHyp('all',this)">Все</button>
+          <button class="fb" onclick="fHyp('p1',this)">Приоритет 1</button>
+          <button class="fb" onclick="fHyp('p2',this)">Приоритет 2</button>
+          <button class="fb" onclick="fHyp('p3',this)">Приоритет 3</button>
+        </div>
+        <div class="div"></div>
+        <div class="hlist">
+          <div class="hcard p1" data-pr="p1" data-pot="15" data-title="SIEM — RUSIEM">
+            <div><div class="hp">SIEM — Security Information &amp; Event Management</div><div class="hv">RUSIEM · Axoft (Фокусный вендор)</div><div class="hlog"><strong>Логика:</strong> партнёр активно продаёт антивирусную защиту 6 клиентам промышленного сектора. По требованиям ФСТЭК, объекты КИИ обязаны внедрить SIEM с 2025 года. Минимум 4 клиента попадают под требование. Ни одной сделки по SIEM в данных нет. RUSIEM — российское SIEM-решение, Axoft фокусный дистрибутор.</div><div class="tags"><span class="tag tb">Регуляторный драйвер</span><span class="tag tg">КИИ / ФСТЭК</span><span class="tag to">Нет у партнёра</span></div></div>
+            <div class="hr"><div class="pb p1">Приоритет 1</div><div class="pot">Потенциал<strong>45–65 млн</strong>4 сделки · H2 2026</div><button class="abtn" onclick="togAg(this)">+ В повестку</button></div>
+          </div>
+          <div class="hcard p1" data-pr="p1" data-pot="10" data-title="PAM — Avanpost SmartPAM">
+            <div><div class="hp">PAM — Privileged Access Management</div><div class="hv">Avanpost SmartPAM · Axoft (Фокусный вендор)</div><div class="hlog"><strong>Логика:</strong> партнёр продаёт IDM-решения трём корпоративным клиентам. PAM — типичный следующий шаг после IDM, особенно на промышленных объектах КИИ. Avanpost — фокусный вендор Axoft по управлению доступом (IAM/PAM), включает SmartPAM для контроля привилегированных учётных записей в АСУ ТП-сетях.</div><div class="tags"><span class="tag tb">Логика ИБ-архитектуры</span><span class="tag tg">АСУ ТП / КИИ</span><span class="tag to">Запрос был — сделки нет</span></div></div>
+            <div class="hr"><div class="pb p1">Приоритет 2</div><div class="pot">Потенциал<strong>30–45 млн</strong>2 сделки · Q3 2026</div><button class="abtn" onclick="togAg(this)">+ В повестку</button></div>
+          </div>
+          <div class="hcard p2" data-pr="p2" data-pot="5" data-title="OT Security — INFOWATCH ICSS">
+            <div><div class="hp">OT Security — защита АСУ ТП (ICSS)</div><div class="hv">INFOWATCH ICSS · Axoft (Фокусный вендор)</div><div class="hlog"><strong>Логика:</strong> партнёр работает с промышленными предприятиями, минимум 2 из которых — объекты КИИ. INFOWATCH — единственный фокусный вендор Axoft с отдельным продуктом защиты промышленных систем (ICSS). Класс решения отсутствует у партнёра полностью. Срок — требования ФСТЭК по КИИ 1-й и 2-й категории до 2027.</div><div class="tags"><span class="tag tb">Промышленная специфика</span><span class="tag tg">КИИ / ФСТЭК</span><span class="tag to">Нет у партнёра</span></div></div>
+            <div class="hr"><div class="pb p2">Приоритет 3</div><div class="pot">Потенциал<strong>20–35 млн</strong>2 сделки · Q4 2026</div><button class="abtn" onclick="togAg(this)">+ В повестку</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLIENTS -->
+    <div class="rs" id="sec-cli">
+      <div class="card">
+        <div class="ctit"><div class="ico" style="background:var(--green10)">🏢</div>Топ-5 ключевых клиентов — гипотезы по каждому</div>
+        <div class="csub">Нажмите на клиента, чтобы развернуть детали. Каждую гипотезу можно добавить в повестку.</div>
+        <div class="srclg"><span><span class="src sa">Axoft</span> CRM Axoft</span><span><span class="src sp2">Партнёр</span> файл партнёра</span><span><span class="src se">Внешний</span> тендеры / ФСТЭК</span></div>
+        <div class="div"></div>
+
+        <div class="clcard">
+          <div class="clh" onclick="togCl(this)"><div><div class="cln"><span class="clnum">1</span>АО «УралМашЗавод»</div><div class="clm"><span class="cb cbi">🏭 Машиностроение</span><span class="cb cbs">5 000+ сотр.</span><span class="cb cbr">📍 Екатеринбург</span></div></div><div style="display:flex;align-items:center;gap:10px"><div><div class="clrv">320 млн</div><div class="clrl">общий оборот с клиентом</div></div><div class="chev">▼</div></div></div>
+          <div class="clbody"><div><div class="bt">Уже куплено</div><div class="ali"><div class="ald"></div><div>Kaspersky Endpoint Security<span class="src sa">Axoft</span></div></div><div class="ali"><div class="ald"></div><div>Серверы Depo Race<span class="src sa">Axoft</span></div></div><div class="ali"><div class="ald"></div><div>Kaspersky EDR<span class="src sp2">Партнёр</span></div></div><div class="ali"><div class="ald"></div><div>Планируют замену АСУТП<span class="src se">Внешний</span></div></div></div><div><div class="bt">Гипотезы</div><div class="chlist"><div class="chy"><div><div class="chyp2">Kaspersky KICS (OT Security)</div><div class="chyr">Объект КИИ 1-й категории. <em>Планируют модернизацию АСУТП</em> — идеальный момент. Дедлайн ФСТЭК — 2026.</div><button class="chabtn" onclick="togCliAg(this,'OT Security — УралМашЗавод',18)">+ В повестку</button></div><div class="chyv">~18 млн</div></div><div class="chy"><div><div class="chyp2">RUSIEM</div><div class="chyr">EDR + Dr.Web уже есть — <em>есть из чего собирать события</em>. Типичный следующий шаг для КИИ (RUSIEM: фокусный вендор Axoft).</div><button class="chabtn" onclick="togCliAg(this,'SIEM — УралМашЗавод',14)">+ В повестку</button></div><div class="chyv">~14 млн</div></div></div></div></div>
+        </div>
+
+        <div class="clcard">
+          <div class="clh" onclick="togCl(this)"><div><div class="cln"><span class="clnum">2</span>ООО «СибирьТрансНефть»</div><div class="clm"><span class="cb cbi">⚡ Нефть и газ</span><span class="cb cbs">2 000+ сотр.</span><span class="cb cbr">📍 Тюмень</span></div></div><div style="display:flex;align-items:center;gap:10px"><div><div class="clrv">210 млн</div><div class="clrl">общий оборот с клиентом</div></div><div class="chev">▼</div></div></div>
+          <div class="clbody"><div><div class="bt">Уже куплено</div><div class="ali"><div class="ald"></div><div>Solar inRights (IDM)<span class="src sa">Axoft</span></div></div><div class="ali"><div class="ald"></div><div>Серверы Kraftway<span class="src sa">Axoft</span></div></div><div class="ali"><div class="ald"></div><div>Cisco NGFW (не через Axoft)<span class="src sp2">Партнёр</span></div></div><div class="ali"><div class="ald"></div><div>Тендер на ИБ-аудит Q3 2026<span class="src se">Внешний</span></div></div></div><div><div class="bt">Гипотезы</div><div class="chlist"><div class="chy"><div><div class="chyp2">Avanpost SmartPAM</div><div class="chyr">IDM Solar уже есть — <em>PAM логичное расширение</em> (Avanpost: фокусный вендор Axoft). Открытый тендер = активный бюджет.</div><button class="chabtn" onclick="togCliAg(this,'PAM — СибирьТрансНефть',15)">+ В повестку</button></div><div class="chyv">~15 млн</div></div><div class="chy tl"><div><div class="chyp2">Ideco UTM — замена Cisco</div><div class="chyr">Cisco под санкциями — партнёр рискует без поддержки. <em>Ideco UTM/NGFW: фокусный вендор Axoft</em>, полноценная замена с российской поддержкой.</div><button class="chabtn" onclick="togCliAg(this,'Ideco UTM — СибирьТрансНефть',22)">+ В повестку</button></div><div class="chyv">~22 млн</div></div></div></div></div>
+        </div>
+
+        <div class="clcard">
+          <div class="clh" onclick="togCl(this)"><div><div class="cln"><span class="clnum">3</span>ФГУП «Уральский завод точного машиностроения»</div><div class="clm"><span class="cb cbi">🏛 Госсектор / ОПК</span><span class="cb cbs">800 сотр.</span><span class="cb cbr">📍 Екатеринбург</span></div></div><div style="display:flex;align-items:center;gap:10px"><div><div class="clrv">95 млн</div><div class="clrl">общий оборот с клиентом</div></div><div class="chev">▼</div></div></div>
+          <div class="clbody"><div><div class="bt">Уже куплено</div><div class="ali"><div class="ald"></div><div>Windows Server<span class="src sp2">Партнёр</span></div></div><div class="ali"><div class="ald"></div><div>1С:Предприятие<span class="src sp2">Партнёр</span></div></div><div class="ali"><div class="ald"></div><div>Обязаны перейти на РФ ПО до 2027<span class="src se">Внешний</span></div></div></div><div><div class="bt">Гипотезы</div><div class="chlist"><div class="chy"><div><div class="chyp2">Astra Linux + МойОфис</div><div class="chyr">ФГУП обязан перейти на РФ ПО до 2027. <em>Требование закона.</em> Axoft имеет оба продукта.</div><button class="chabtn" onclick="togCliAg(this,'Импортозамещение ОС — ФГУП УЗТМ',12)">+ В повестку</button></div><div class="chyv">~12 млн</div></div><div class="chy tl"><div><div class="chyp2">Postgres Pro (СУБД)</div><div class="chyr">Миграция БД — <em>обязательный шаг</em> при импортозамещении. Оптимально пакетом с ОС.</div><button class="chabtn" onclick="togCliAg(this,'Postgres Pro — ФГУП УЗТМ',5)">+ В повестку</button></div><div class="chyv">~5 млн</div></div></div></div></div>
+        </div>
+
+        <div class="clcard">
+          <div class="clh" onclick="togCl(this)"><div><div class="cln"><span class="clnum">4</span>ООО «АвтоКомпонент Групп»</div><div class="clm"><span class="cb cbi">🚗 Автопром</span><span class="cb cbs">1 200 сотр.</span><span class="cb cbr">📍 Нижний Новгород</span></div></div><div style="display:flex;align-items:center;gap:10px"><div><div class="clrv">75 млн</div><div class="clrl">общий оборот с клиентом</div></div><div class="chev">▼</div></div></div>
+          <div class="clbody"><div><div class="bt">Уже куплено</div><div class="ali"><div class="ald"></div><div>Серверы Depo + СХД RCNTEC<span class="src sa">Axoft</span></div></div><div class="ali"><div class="ald"></div><div>Kaspersky Endpoint Security<span class="src sa">Axoft</span></div></div><div class="ali"><div class="ald"></div><div>Нет IT-мониторинга<span class="src sp2">Партнёр</span></div></div></div><div><div class="bt">Гипотезы</div><div class="chlist"><div class="chy"><div><div class="chyp2">Колибри-АРМ (ITAM)</div><div class="chyr">Крупный парк HPE — <em>нет инструмента управления активами</em>. Колибри-АРМ: фокусный вендор Axoft по ITAM/UEM. Прямой кросс-сейл.</div><button class="chabtn" onclick="togCliAg(this,'ITAM — АвтоКомпонент',7)">+ В повестку</button></div><div class="chyv">~7 млн</div></div><div class="chy"><div><div class="chyp2">UserGate NGFW</div><div class="chyr">Есть антивирус, нет защиты периметра. <em>Логичный следующий уровень.</em></div><button class="chabtn" onclick="togCliAg(this,'NGFW — АвтоКомпонент',9)">+ В повестку</button></div><div class="chyv">~9 млн</div></div></div></div></div>
+        </div>
+
+        <div class="clcard">
+          <div class="clh" onclick="togCl(this)"><div><div class="cln"><span class="clnum">5</span>ПАО «Энергосеть Урала»</div><div class="clm"><span class="cb cbi">⚡ Энергетика</span><span class="cb cbs">3 500 сотр.</span><span class="cb cbr">📍 Пермь</span></div></div><div style="display:flex;align-items:center;gap:10px"><div><div class="clrv">62 млн</div><div class="clrl">общий оборот с клиентом</div></div><div class="chev">▼</div></div></div>
+          <div class="clbody"><div><div class="bt">Уже куплено</div><div class="ali"><div class="ald"></div><div>Серверы Гравитон<span class="src sa">Axoft</span></div></div><div class="ali"><div class="ald"></div><div>КриптоПро СКЗИ<span class="src sa">Axoft</span></div></div><div class="ali"><div class="ald"></div><div>Открытый тендер на DLP<span class="src se">Внешний</span></div></div></div><div><div class="bt">Гипотезы</div><div class="chlist"><div class="chy"><div><div class="chyp2">InfoWatch Traffic Monitor (DLP)</div><div class="chyr"><em>Открыт тендер прямо сейчас</em> — горячий лид. Axoft — авторизованный дистрибутор.</div><button class="chabtn" onclick="togCliAg(this,'DLP — Энергосеть Урала',14)">+ В повестку</button></div><div class="chyv">~14 млн</div></div><div class="chy tl"><div><div class="chyp2">ИнфоТеКС ViPNet</div><div class="chyr">Энергетика — объект КИИ. КриптоПро уже есть — <em>ViPNet логично дополняет</em> инфраструктуру.</div><button class="chabtn" onclick="togCliAg(this,'ViPNet — Энергосеть Урала',11)">+ В повестку</button></div><div class="chyv">~11 млн</div></div></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAPS + TRENDS -->
+    <div class="rs" id="sec-gap">
+      <div class="card">
+        <div class="ctit"><div class="ico" style="background:var(--teal10)">⚡</div>Белые пятна — партнёр продаёт не через Axoft</div>
+        <div class="div"></div>
+        <div class="glist">
+          <div class="gcard" id="gc0"><div class="ghd"><div class="gnm">Kaspersky EDR</div><div class="gsz">~28 млн/год</div></div><div class="gds">Закупает через другого дистрибутора. Axoft — авторизованный дистрибутор с лучшими условиями в Enterprise.</div><button class="gbtn" onclick="togGap(this,'Kaspersky EDR — консолидация',28,'gc0')">Обсудить</button></div>
+          <div class="gcard" id="gc1"><div class="ghd"><div class="gnm">Cisco NGFW → Ideco / UserGate</div><div class="gsz">~45 млн/год</div></div><div class="gds">Cisco под санкционным риском — поддержка и обновления под угрозой. Axoft предлагает замену: Ideco UTM (Фокусный) и UserGate NGFW (Стратегический) — российские NGFW с полным циклом поддержки.</div><button class="gbtn" onclick="togGap(this,'Замена Cisco: Ideco / UserGate',45,'gc1')">Обсудить</button></div>
+          <div class="gcard" id="gc2"><div class="ghd"><div class="gnm">1С → Информатика CPM/MES</div><div class="gsz">~18 млн/год</div></div><div class="gds">1С не в портфеле Axoft. Для промышленных клиентов альтернатива: Информатика (CPM, MES, BPM) — фокусный вендор Axoft, закрывает управление производством и ресурсами. Плюс Колибри-АРМ по ITAM/UEM.</div><button class="gbtn" onclick="togGap(this,'Альтернатива 1С: Информатика CPM/MES',18,'gc2')">Обсудить</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ctit"><div class="ico" style="background:var(--teal10)">📈</div>Трендовые направления</div>
+        <div class="div"></div>
+        <div class="tlist">
+          <div class="tcard" id="tc0"><div class="tnm">🏭 OT Security для промышленности</div><div class="tds">3 клиента партнёра — производственные предприятия с АСУТП. Рынок OT Security растёт на 40%/год.</div><div class="tft">✓ Прямое попадание в клиентскую базу</div><button class="tbtn" onclick="togTrend(this,'OT Security — новое направление',22,'tc0')">Добавить в повестку</button></div>
+          <div class="tcard" id="tc1"><div class="tnm">🤖 Импортозамещение инфраструктуры</div><div class="tds">2 федеральных клиента должны завершить переход до 2027. Axoft имеет полный портфель российского ПО.</div><div class="tft">✓ Регуляторный дедлайн создаёт срочность</div><button class="tbtn" onclick="togTrend(this,'Импортозамещение — стратегия партнёра',15,'tc1')">Добавить в повестку</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AGENDA -->
+    <div class="rs" id="sec-ag">
+      <div class="card">
+        <div class="ctit"><div class="ico" style="background:var(--dark8)">✅</div>Повестка встречи</div>
+        <div class="csub">Отмечайте пункты по ходу встречи. Нажмите 📝 чтобы добавить заметку к любому пункту.</div>
+        <div class="div"></div>
+        <div class="alist" id="agList"></div>
+        <button class="finish-btn" onclick="finishMeeting()">📋 Сформировать итоги встречи</button>
+        <div class="summary-panel" id="sumPanel">
+          <div class="sp-title">📋 Итоги встречи — <span id="sumPartner"></span></div>
+          <div class="sp-content" id="sumContent"></div>
+          <div class="sp-actions">
+            <button class="sp-btn sp-copy" onclick="copySummary()">📋 Копировать</button>
+            <button class="sp-btn sp-close" onclick="document.getElementById('sumPanel').classList.remove('show')">Закрыть</button>
+          </div>
+        </div>
+        <div style="margin-top:16px;">
+          <div style="font-size:13px;font-weight:600;color:var(--mid);margin-bottom:10px;">Ключевые вопросы для встречи</div>
+          <div class="qgrid">
+            <div class="qi">По Энергосети Урала — тендер на DLP уже открыт, вы видели? Можем организовать пресейл с InfoWatch на этой неделе.</div>
+            <div class="qi">По УралМашЗаводу — когда планируют модернизацию АСУТП? Это наше окно для OT Security.</div>
+            <div class="qi">Kaspersky и Cisco — что мешает перевести через нас? Цена или отношения с другим дистрибутором?</div>
+            <div class="qi">По ФГУП — бюджет на импортозамещение уже утверждён или нужна помощь с обоснованием?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center;font-size:11px;color:var(--muted);padding:16px;display:flex;align-items:center;justify-content:center;gap:6px;">
+    <span class="dot" style="background:var(--blue)"></span><span class="dot" style="background:var(--green)"></span><span class="dot" style="background:var(--teal)"></span>
+    Axoft AI Meeting Prep · Для внутреннего использования
+  </div>
+</div>
+
+<script>
+// ── STATE ──
+let partner='', agItems=[], totalPot=0, timerSec=0, timerRun=false, timerInt=null;
+let chartR, chartM, observer;
+let cntInterval=null;
+let selectedRole='partner';
+const roleScenarios={
+  partner:{
+    title:'Партнёрский менеджер',
+    subtitle:'Фокус на росте совместного бизнеса, консолидации оборота и согласовании next steps.',
+    focus:'Найти 3–5 совместных возможностей с понятным владельцем и сроком.',
+    evidence:'Сравнить данные Axoft и партнёра, показать белые пятна, выбрать гипотезы с максимальным потенциалом.',
+    templates:['консолидация через Axoft','кросс-сейл по клиентам','фокусные вендоры'],
+    experts:'SDM ИБ, SDM инфраструктуры, вендор-менеджер',
+    outcome:'Ожидаемый результат: согласованный список возможностей и первые действия после встречи.'
+  },
+  security:{
+    title:'SDM ИБ',
+    subtitle:'Фокус на развитии портфеля ИБ: регуляторные драйверы, КИИ, защита периметра и доступов.',
+    focus:'Проверить, где у клиентов уже есть базовая защита, но отсутствуют SIEM, PAM, DLP, NGFW или OT Security.',
+    evidence:'Использовать историю продаж ИБ-продуктов, отрасль клиента, признаки КИИ, тендеры и текущие регуляторные дедлайны.',
+    templates:['SIEM после EDR/AV','PAM после IDM','DLP по открытым тендерам','OT Security для АСУ ТП'],
+    experts:'Архитектор ИБ, пресейл по SIEM/PAM, вендор-менеджер фокусного вендора',
+    outcome:'Ожидаемый результат: shortlist ИБ-сделок и договорённость о пресейл-сессиях с клиентами.'
+  },
+  infra:{
+    title:'SDM инфраструктуры',
+    subtitle:'Фокус на инфраструктурном ПО, импортозамещении и развитии платформенного стека.',
+    focus:'Найти клиентов с Windows/VMware/зарубежными СУБД и предложить маршрут миграции на российский стек.',
+    evidence:'Сопоставить закупки ОС, СУБД, виртуализации, резервного копирования и офисного ПО с отраслевыми требованиями.',
+    templates:['Astra Linux + МойОфис','Postgres Pro вместо зарубежных СУБД','виртуализация BASIS','backup/DR для критичных систем'],
+    experts:'SDM инфраструктуры, архитектор миграции, вендор-менеджер платформенных решений',
+    outcome:'Ожидаемый результат: 2–3 миграционных пакета и список клиентов для совместного обследования.'
+  },
+  hardware:{
+    title:'SDM железа',
+    subtitle:'Фокус на серверах, СХД, сетевом оборудовании и обновлении инфраструктуры под проекты 2026.',
+    focus:'Выявить клиентов с ростом нагрузки, импортозамещением или модернизацией ЦОД и предложить аппаратную основу.',
+    evidence:'Использовать историю поставок серверов/СХД, планы АСУТП/ЦОД, тендеры и зависимости от ушедших вендоров.',
+    templates:['серверы под миграцию','СХД для backup/DR','сети вместо Cisco','аппаратная база для КИИ'],
+    experts:'SDM железа, пресейл по ЦОД, сетевой архитектор, вендор-менеджер hardware',
+    outcome:'Ожидаемый результат: список аппаратных проектов и потребность в sizing/пресейл-расчёте.'
+  },
+  industry:{
+    title:'BDM промышленность',
+    subtitle:'Фокус на отраслевых кейсах для промышленности: АСУ ТП, КИИ, MES/CPM, цифровое производство.',
+    focus:'Собрать отраслевую карту клиентов партнёра и выделить кейсы, которые можно тиражировать в промышленном сегменте.',
+    evidence:'Обогащать клиентов по отрасли, холдингам, производственным активам, закупкам, новостям и признакам КИИ.',
+    templates:['OT Security для АСУ ТП','MES/CPM вместо разрозненных систем','КИИ compliance','ITAM/UEM для производственных площадок'],
+    experts:'Отраслевой BDM, SDM ИБ, SDM инфраструктуры, эксперт по промышленным решениям',
+    outcome:'Ожидаемый результат: отраслевой план развития партнёра и пакет кейсов для первых клиентов.'
+  }
+};
+
+// ── SCREEN SWITCHER (прямое управление display — без зависимости от CSS классов) ──
+function showScreen(id, displayMode){
+  ['s-launch','s-loading','s-report'].forEach(sid=>{
+    document.getElementById(sid).style.display='none';
+  });
+  const el=document.getElementById(id);
+  el.style.display=displayMode||'block';
+}
+
+// ── LAUNCH ──
+function onPI(v){document.getElementById('acd').style.display=v.length>1?'block':'none';}
+function selP(n){document.getElementById('pInput').value=n;document.getElementById('acd').style.display='none';partner=n;document.getElementById('genBtn').disabled=false;toast('✓ Выбрано: '+n);}
+function selectRole(role,btn){
+  selectedRole=role;
+  document.querySelectorAll('.role-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  toast('Сценарий: '+roleScenarios[role].title);
+}
+function togSrc(r){r.querySelector('.tog').classList.toggle('on');}
+function simUpload(){const b=document.getElementById('upBtn');if(b.classList.contains('has'))return;b.classList.add('has');document.getElementById('upIco').textContent='✓';document.getElementById('upTxt').textContent='tehnosfera_sales_2025.xlsx — загружен';toast('✓ Файл партнёра загружен');}
+
+// ── GENERATION ──
+function startGen(){
+  if(!partner){toast('Выберите партнёра');return;}
+
+  // Сброс success-экрана
+  if(cntInterval){clearInterval(cntInterval);cntInterval=null;}
+  document.getElementById('lload-content').style.display='block';
+  document.getElementById('lsuccess').style.display='none';
+
+  // Показываем экран загрузки
+  showScreen('s-loading','flex');
+  window.scrollTo(0,0);
+
+  // Заполняем имя партнёра
+  document.getElementById('lpn').textContent=partner;
+  document.getElementById('repT').textContent=partner;
+  document.getElementById('pdfTitle').textContent=partner;
+  document.getElementById('sumPartner').textContent=partner;
+  updateRoleScenario();
+  const d=new Date();
+  const ds=d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('repDate').textContent='Встреча '+ds+' · '+roleScenarios[selectedRole].title+' · Менеджер: Иванов Д.А.';
+  document.getElementById('pdfDate').textContent='Дата: '+ds;
+
+  // Сброс и запуск шагов
+  const ids=['ls0','ls1','ls2','ls3','ls4','ls5'];
+  ids.forEach(id=>{const li=document.getElementById(id);li.classList.remove('done','act');li.querySelector('.lsi').textContent='○';});
+  document.getElementById('lpbar').style.width='0%';
+
+  let i=0;
+  function nx(){
+    if(i>0){const p=document.getElementById(ids[i-1]);p.classList.remove('act');p.classList.add('done');p.querySelector('.lsi').textContent='✓';}
+    document.getElementById('lpbar').style.width=Math.round((i/ids.length)*100)+'%';
+    if(i<ids.length){
+      const c=document.getElementById(ids[i]);c.classList.add('act');c.querySelector('.lsi').textContent='⟳';
+      i++;setTimeout(nx,550);
+    } else {
+      // Все шаги завершены
+      document.getElementById('lpbar').style.width='100%';
+      setTimeout(()=>{
+        // Скрываем шаги, показываем success-экран
+        document.getElementById('lload-content').style.display='none';
+        const ls=document.getElementById('lsuccess');
+        ls.style.display='block';
+        // Запускаем обратный отсчёт
+        let cnt=2;
+        document.getElementById('lcnt').textContent=cnt;
+        cntInterval=setInterval(()=>{
+          cnt--;
+          if(cnt>0){
+            document.getElementById('lcnt').textContent=cnt;
+          } else {
+            clearInterval(cntInterval);cntInterval=null;
+            showReport();
+          }
+        },1000);
+      },500);
+    }
+  }
+  nx();
+}
+
+// ── SHOW REPORT (прямой переход без fadeTransition) ──
+function showReport(){
+  if(cntInterval){clearInterval(cntInterval);cntInterval=null;}
+  showScreen('s-report','block');
+  updateRoleScenario();
+  try{window.scrollTo({top:0,behavior:'instant'});}catch(e){window.scrollTo(0,0);}
+  try{initCharts();}catch(e){console.warn('Charts init failed:',e);}
+  renderAg();
+  try{initScrollSpy();}catch(e){console.warn('ScrollSpy failed:',e);}
+}
+
+function updateRoleScenario(){
+  const r=roleScenarios[selectedRole]||roleScenarios.partner;
+  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+  set('roleTitle',r.title);
+  set('roleSubtitle',r.subtitle);
+  set('roleFocus',r.focus);
+  set('roleEvidence',r.evidence);
+  set('roleExperts',r.experts);
+  set('roleOutcome',r.outcome);
+  const templates=document.getElementById('roleTemplates');
+  if(templates)templates.innerHTML=r.templates.map(t=>`<span>${t}</span>`).join('');
+}
+
+// ── BACK ──
+function goBack(){
+  stopTimer();
+  showScreen('s-launch','block');
+  window.scrollTo(0,0);
+  agItems=[];totalPot=0;updateCtr();
+  document.querySelectorAll('.abtn,.chabtn,.gbtn,.tbtn').forEach(b=>{
+    b.classList.remove('added');
+    if(b.classList.contains('gbtn'))b.textContent='Обсудить';
+    else if(b.classList.contains('tbtn'))b.textContent='Добавить в повестку';
+    else b.textContent='+ В повестку';
+  });
+  document.querySelectorAll('.hcard').forEach(c=>c.classList.remove('sel'));
+  document.querySelectorAll('.gcard').forEach(c=>c.classList.remove('disc'));
+  document.querySelectorAll('.tcard').forEach(c=>c.classList.remove('disc'));
+  document.getElementById('sumPanel').classList.remove('show');
+  timerSec=0;document.getElementById('timerVal').textContent='00:00';
+  document.getElementById('timerBox').classList.remove('running');
+  if(observer)observer.disconnect();
+}
+
+// ── SCROLL SPY ──
+function initScrollSpy(){
+  if(observer)observer.disconnect();
+  const secs=['sec-ov','sec-hyp','sec-cli','sec-gap','sec-ag'];
+  observer=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        document.querySelectorAll('.ntab').forEach(t=>t.classList.remove('act'));
+        const tab=document.querySelector(`.ntab[data-sec="${e.target.id}"]`);
+        if(tab)tab.classList.add('act');
+      }
+    });
+  },{rootMargin:'-50px 0px -60% 0px',threshold:0});
+  secs.forEach(id=>{const el=document.getElementById(id);if(el)observer.observe(el);});
+}
+
+// ── NAV ──
+function goSec(id,tab){
+  document.querySelectorAll('.ntab').forEach(t=>t.classList.remove('act'));
+  tab.classList.add('act');
+  const el=document.getElementById(id);
+  if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ── FILTER ──
+function fHyp(pr,btn){
+  document.querySelectorAll('.fb').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  document.querySelectorAll('.hcard').forEach(c=>c.classList.toggle('hid',pr!=='all'&&c.dataset.pr!==pr));
+}
+
+// ── AGENDA ──
+function togAg(btn){
+  const card=btn.closest('.hcard'),title=card.dataset.title,pot=parseInt(card.dataset.pot);
+  const adding=!btn.classList.contains('added');
+  btn.classList.toggle('added');btn.textContent=adding?'✓ В повестке':'+ В повестку';
+  card.classList.toggle('sel',adding);
+  if(adding){agItems.push({title,pot,type:'partner'});totalPot+=pot;}
+  else{agItems=agItems.filter(i=>i.title!==title);totalPot-=pot;}
+  updateCtr();renderAg();toast(adding?'✓ Добавлено в повестку':'Убрано из повестки');
+}
+function togCliAg(btn,title,pot){
+  const adding=!btn.classList.contains('added');
+  btn.classList.toggle('added');btn.textContent=adding?'✓ В повестке':'+ В повестку';
+  if(adding){agItems.push({title,pot,type:'client'});totalPot+=pot;}
+  else{agItems=agItems.filter(i=>i.title!==title);totalPot-=pot;}
+  updateCtr();renderAg();toast(adding?'✓ Добавлено в повестку':'Убрано из повестки');
+}
+function togGap(btn,title,pot,cid){
+  const adding=!btn.classList.contains('added');
+  btn.classList.toggle('added');btn.textContent=adding?'✓ Обсуждается':'Обсудить';
+  document.getElementById(cid).classList.toggle('disc',adding);
+  if(adding){agItems.push({title,pot,type:'gap'});totalPot+=pot;}
+  else{agItems=agItems.filter(i=>i.title!==title);totalPot-=pot;}
+  updateCtr();renderAg();toast(adding?'✓ Добавлено в повестку':'Убрано из повестки');
+}
+function togTrend(btn,title,pot,cid){
+  const adding=!btn.classList.contains('added');
+  btn.classList.toggle('added');btn.textContent=adding?'✓ В повестке':'Добавить в повестку';
+  document.getElementById(cid).classList.toggle('disc',adding);
+  if(adding){agItems.push({title,pot,type:'trend'});totalPot+=pot;}
+  else{agItems=agItems.filter(i=>i.title!==title);totalPot-=pot;}
+  updateCtr();renderAg();toast(adding?'✓ Добавлено в повестку':'Убрано из повестки');
+}
+function updateCtr(){document.getElementById('pcv').textContent=totalPot>0?totalPot+' млн':'0 млн';}
+
+// ── RENDER AGENDA ──
+function renderAg(){
+  const list=document.getElementById('agList');list.innerHTML='';
+  const fixed=[
+    {title:'Открытие — подтвердить повестку (3 мин)',note:'«Хотим показать аналитику и обсудить конкретные возможности роста»'},
+    {title:'Итоги года — совместный срез (10 мин)',note:'Динамика +18%, топ-вендоры, доля Axoft в общем обороте'},
+  ];
+  const dynamic=agItems.map(i=>({title:i.title+(i.pot?' — ~'+i.pot+' млн':''),note:{partner:'Гипотеза партнёрского уровня',client:'Гипотеза по ключевому клиенту',gap:'Белое пятно — консолидация',trend:'Трендовое направление'}[i.type]}));
+  const closing={title:'Итог — зафиксировать next steps (5 мин)',note:'Минимум 2 конкретных действия с датами и ответственными'};
+  const all=[...fixed,...dynamic,closing];
+  all.forEach((item,idx)=>{
+    const el=document.createElement('div');el.className='aitem';
+    el.innerHTML=`<div class="aitem-top" onclick="togNote(this)">
+      <div class="anum">${idx+1}</div>
+      <div><div class="atit">${item.title}</div><div class="anote-txt">${item.note}</div></div>
+      <div class="anote-expand" title="Заметка">📝</div>
+      <div class="acheck" onclick="event.stopPropagation();chkAg(this)"></div>
+    </div>
+    <div class="anote-body"><textarea class="anote-input" rows="2" placeholder="Заметка по этому пункту..."></textarea></div>`;
+    list.appendChild(el);
+  });
+  updProg();
+}
+function togNote(top){top.nextElementSibling.classList.toggle('open');}
+function chkAg(el){el.classList.toggle('done');el.textContent=el.classList.contains('done')?'✓':'';el.closest('.aitem').classList.toggle('done-item',el.classList.contains('done'));updProg();}
+function updProg(){
+  const items=document.querySelectorAll('#agList .aitem');
+  const done=document.querySelectorAll('#agList .aitem.done-item').length;
+  const total=items.length;
+  document.getElementById('progFill').style.width=(total?Math.round(done/total*100):0)+'%';
+  document.getElementById('progCount').textContent=done+' / '+total+' пунктов';
+}
+
+// ── CLIENT ACCORDION ──
+function togCl(h){
+  const b=h.nextElementSibling,c=h.querySelector('.chev'),o=b.classList.contains('open');
+  b.classList.toggle('open');c.style.transform=o?'':'rotate(180deg)';
+}
+
+// ── TIMER ──
+function toggleTimer(){
+  if(timerRun){clearInterval(timerInt);timerInt=null;timerRun=false;document.getElementById('timerBox').classList.remove('running');}
+  else{timerRun=true;document.getElementById('timerBox').classList.add('running');timerInt=setInterval(()=>{timerSec++;const m=String(Math.floor(timerSec/60)).padStart(2,'0'),s=String(timerSec%60).padStart(2,'0');document.getElementById('timerVal').textContent=m+':'+s;},1000);toast('⏱ Таймер запущен');}
+}
+function stopTimer(){if(timerInt)clearInterval(timerInt);timerInt=null;timerRun=false;}
+
+// ── FINISH ──
+function finishMeeting(){
+  const items=document.querySelectorAll('#agList .aitem');
+  const elapsed=document.getElementById('timerVal').textContent;
+  const d=new Date().toLocaleDateString('ru-RU');
+  let lines=[`ИТОГИ ВСТРЕЧИ — ${partner}`,`Дата: ${d}  |  Продолжительность: ${elapsed}`,'ОБСУЖДЁННЫЕ ПУНКТЫ:'];
+  items.forEach((item,i)=>{
+    const done=item.classList.contains('done-item');
+    const title=item.querySelector('.atit').textContent;
+    const note=item.querySelector('.anote-input').value;
+    lines.push(`${done?'✓':'○'} ${i+1}. ${title}`);
+    if(note) lines.push(`   → ${note}`);
+  });
+  if(agItems.length){lines.push('','ГИПОТЕЗЫ В ПОВЕСТКЕ:');agItems.forEach(i=>lines.push(`• ${i.title} — ~${i.pot} млн руб.`));}
+  lines.push('',`СУММАРНЫЙ ПОТЕНЦИАЛ: ${totalPot} млн руб.`);
+  document.getElementById('sumContent').textContent=lines.join('\n');
+  document.getElementById('sumPanel').classList.add('show');
+  setTimeout(()=>document.getElementById('sumPanel').scrollIntoView({behavior:'smooth',block:'start'}),100);
+}
+function copySummary(){navigator.clipboard.writeText(document.getElementById('sumContent').textContent).then(()=>toast('✓ Скопировано')).catch(()=>toast('Скопируйте вручную'));}
+
+// ── PDF EXPORT ──
+function exportPDF(){
+  toast('Подготавливаю PDF...');
+  const closedBodies=[];
+  document.querySelectorAll('.clbody').forEach(b=>{
+    if(!b.classList.contains('open')){closedBodies.push(b);b.classList.add('open');b.previousElementSibling.querySelector('.chev').style.transform='rotate(180deg)';}
+  });
+  setTimeout(()=>{
+    window.print();
+    setTimeout(()=>{
+      closedBodies.forEach(b=>{b.classList.remove('open');b.previousElementSibling.querySelector('.chev').style.transform='';});
+    },500);
+  },300);
+}
+
+// ── CHARTS ──
+function initCharts(){
+  if(chartR)chartR.destroy();if(chartM)chartM.destroy();
+  chartR=new Chart(document.getElementById('cR').getContext('2d'),{type:'bar',data:{labels:['Q2 2025','Q3 2025','Q4 2025','Q1 2026 факт'],datasets:[{data:[82,98,145,8.76],backgroundColor:['#b3e8fb','#b3e8fb','#00adef','#b3e8fb'],borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'#f0f2f5'},ticks:{font:{size:10}}},x:{grid:{display:false},ticks:{font:{size:10}}}}}});
+  chartM=new Chart(document.getElementById('cM').getContext('2d'),{type:'doughnut',data:{labels:['ИБ-ПО','Инфраструктура','Hardware','Лицензии ОС'],datasets:[{data:[42,28,18,12],backgroundColor:['#00adef','#00b0bd','#00b27c','#1e2849'],borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:10},padding:8,boxWidth:10}}}}});
+}
+
+// ── TOAST ──
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+
+renderAg();
+</script>
+</body>
+</html>
