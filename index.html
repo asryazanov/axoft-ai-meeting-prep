@@ -139,6 +139,26 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray);color:va
 .prog-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--teal));border-radius:4px;transition:.4s;}
 .prog-count{font-size:12px;font-weight:700;color:var(--teal);white-space:nowrap;}
 
+/* decision brief */
+.brief{background:white;border-radius:10px;margin-bottom:14px;box-shadow:0 1px 4px var(--dark8);overflow:hidden;border:1px solid var(--border);}
+.brief-head{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;background:linear-gradient(90deg,var(--dark),#26355f);padding:16px 18px;color:white;}
+.brief-title{font-size:15px;font-weight:800;margin-bottom:4px;}
+.brief-sub{font-size:12px;color:rgba(255,255,255,.68);line-height:1.45;}
+.brief-score{min-width:112px;text-align:right;}
+.brief-score-v{font-size:24px;font-weight:800;color:var(--green);}
+.brief-score-l{font-size:11px;color:rgba(255,255,255,.58);}
+.brief-grid{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:12px;padding:14px 16px;}
+.brief-box{background:var(--gray);border-radius:8px;padding:12px;border-left:3px solid var(--blue);}
+.brief-box:nth-child(2){border-left-color:var(--green);}
+.brief-box:nth-child(3){border-left-color:var(--teal);}
+.brief-l{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px;}
+.brief-main{font-size:13px;font-weight:800;color:var(--dark);line-height:1.35;margin-bottom:5px;}
+.brief-text{font-size:12px;color:var(--mid);line-height:1.45;}
+.brief-actions{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 14px;}
+.brief-action{border:1px solid var(--border);background:white;border-radius:20px;padding:6px 12px;font-size:11px;font-weight:700;color:var(--mid);cursor:pointer;font-family:inherit;transition:.2s;}
+.brief-action:hover{border-color:var(--blue);color:var(--blue);}
+.brief-action.primary{background:var(--blue);border-color:var(--blue);color:white;}
+
 /* kpi */
 .krow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px;}
 .kcard{background:white;border-radius:10px;padding:16px;box-shadow:0 1px 4px var(--dark8);border-top:3px solid var(--blue);}
@@ -379,7 +399,9 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray);color:va
 /* mobile */
 @media(max-width:640px){
   .krow{grid-template-columns:1fr 1fr;}
-  .crow,.tlist,.qgrid,.scenario-grid,.source-list,.promo-list,.quality-grid{grid-template-columns:1fr;}
+  .crow,.tlist,.qgrid,.scenario-grid,.source-list,.promo-list,.quality-grid,.brief-grid{grid-template-columns:1fr;}
+  .brief-head{grid-template-columns:1fr;}
+  .brief-score{text-align:left;}
   .role-grid{grid-template-columns:1fr 1fr;}
   .glist{grid-template-columns:1fr;}
   .clbody.open{grid-template-columns:1fr;}
@@ -517,6 +539,37 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray);color:va
   <div class="rc">
     <div class="ptitle"><h1 id="repT"></h1><span id="repDate"></span></div>
 
+    <div class="brief" id="decisionBrief">
+      <div class="brief-head">
+        <div>
+          <div class="brief-title">Короткий brief для встречи</div>
+          <div class="brief-sub" id="briefSummary">Главные возможности, аргументы и действия будут сформированы после выбора партнёра и роли.</div>
+        </div>
+        <div class="brief-score">
+          <div class="brief-score-v" id="briefScore">0</div>
+          <div class="brief-score-l">средний score гипотез</div>
+        </div>
+      </div>
+      <div class="brief-grid">
+        <div class="brief-box">
+          <div class="brief-l">Что обсуждать</div>
+          <div class="brief-main" id="briefOpportunity">3 приоритетные возможности</div>
+          <div class="brief-text" id="briefOpportunityText">Список появится после генерации отчёта.</div>
+        </div>
+        <div class="brief-box">
+          <div class="brief-l">Почему сейчас</div>
+          <div class="brief-main" id="briefWhy">Данные + роль + рынок</div>
+          <div class="brief-text" id="briefWhyText">Система соберёт краткое обоснование без лишней детализации.</div>
+        </div>
+        <div class="brief-box">
+          <div class="brief-l">Что попросить</div>
+          <div class="brief-main" id="briefAsk">Поддержка вендора</div>
+          <div class="brief-text" id="briefAskText">Демо, пресейл или спецусловия по выбранной роли.</div>
+        </div>
+      </div>
+      <div class="brief-actions" id="briefActions"></div>
+    </div>
+
     <!-- progress -->
     <div class="prog-wrap">
       <span class="prog-label">Прогресс встречи:</span>
@@ -610,8 +663,8 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray);color:va
     <!-- HYPOTHESES -->
     <div class="rs" id="sec-hyp">
       <div class="card">
-        <div class="ctit"><div class="ico" style="background:var(--blue10)">🎯</div>Гипотезы на уровне партнёра</div>
-        <div class="csub">Выберите гипотезы — они автоматически попадут в повестку встречи</div>
+        <div class="ctit"><div class="ico" style="background:var(--blue10)">🎯</div>Приоритетные возможности</div>
+        <div class="csub">Короткий список того, что реально стоит вынести на встречу. Детальная логика оставлена внутри карточки.</div>
         <div class="fbar">
           <span class="fbl">Фильтр:</span>
           <button class="fb on" onclick="fHyp('all',this)">Все</button>
@@ -640,8 +693,8 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray);color:va
     <!-- CLIENTS -->
     <div class="rs" id="sec-cli">
       <div class="card">
-        <div class="ctit"><div class="ico" style="background:var(--green10)">🏢</div>Топ-5 ключевых клиентов — гипотезы по каждому</div>
-        <div class="csub">Нажмите на клиента, чтобы развернуть детали. Каждую гипотезу можно добавить в повестку.</div>
+        <div class="ctit"><div class="ico" style="background:var(--green10)">🏢</div>Клиенты, с которых начать</div>
+        <div class="csub">Список клиентов отсортирован по имеющимся сигналам: продажи, воронка, внешние события и применимые гипотезы.</div>
         <div class="srclg"><span><span class="src sa">Axoft</span> CRM Axoft</span><span><span class="src sp2">Партнёр</span> файл партнёра</span><span><span class="src se">Внешний</span> тендеры / ФСТЭК</span></div>
         <div class="div"></div>
         <div id="clientList">
@@ -677,7 +730,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray);color:va
     <!-- GAPS + TRENDS -->
     <div class="rs" id="sec-gap">
       <div class="card">
-        <div class="ctit"><div class="ico" style="background:var(--teal10)">⚡</div>Белые пятна — партнёр продаёт не через Axoft</div>
+        <div class="ctit"><div class="ico" style="background:var(--teal10)">⚡</div>Что вернуть или проверить</div>
         <div class="div"></div>
         <div class="glist" id="gapList">
           <div class="gcard" id="gc0"><div class="ghd"><div class="gnm">Kaspersky EDR</div><div class="gsz">~28 млн/год</div></div><div class="gds">Закупает через другого дистрибутора. Axoft — авторизованный дистрибутор с лучшими условиями в Enterprise.</div><button class="gbtn" onclick="togGap(this,'Kaspersky EDR — консолидация',28,'gc0')">Обсудить</button></div>
@@ -686,7 +739,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray);color:va
         </div>
       </div>
       <div class="card">
-        <div class="ctit"><div class="ico" style="background:var(--teal10)">📈</div>Трендовые направления</div>
+        <div class="ctit"><div class="ico" style="background:var(--teal10)">📈</div>Ролевые тренды для разговора</div>
         <div class="div"></div>
         <div class="tlist" id="trendList">
           <div class="tcard" id="tc0"><div class="tnm">🏭 OT Security для промышленности</div><div class="tds">3 клиента партнёра — производственные предприятия с АСУТП. Рынок OT Security растёт на 40%/год.</div><div class="tft">✓ Прямое попадание в клиентскую базу</div><button class="tbtn" onclick="togTrend(this,'OT Security — новое направление',22,'tc0')">Добавить в повестку</button></div>
@@ -698,8 +751,8 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray);color:va
     <!-- PROMOTIONS -->
     <div class="rs" id="sec-promo">
       <div class="card">
-        <div class="ctit"><div class="ico" style="background:var(--green10)">%</div>Спецакции и предложения вендоров</div>
-        <div class="csub">Подбираются по выбранной роли и применимы к гипотезам в отчёте. Условия демонстрационные.</div>
+        <div class="ctit"><div class="ico" style="background:var(--green10)">%</div>Что можно предложить партнёру сейчас</div>
+        <div class="csub">Акции переведены в формат “чем это поможет разговору”: демо, пресейл, аудит, обучение или спецусловия.</div>
         <div class="div"></div>
         <div class="promo-list" id="promoList"></div>
       </div>
@@ -708,7 +761,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray);color:va
     <!-- DATASET / SOURCES -->
     <div class="rs" id="sec-data">
       <div class="card">
-        <div class="ctit"><div class="ico" style="background:var(--blue10)">DB</div>Датасет и источники</div>
+        <div class="ctit"><div class="ico" style="background:var(--blue10)">DB</div>Доверие к данным</div>
         <div class="csub" id="datasetSummary">Демонстрационный датасет: 5 партнёров, клиенты, сделки, продукты, вендоры, акции и гипотезы.</div>
         <div class="div"></div>
         <div class="quality-grid internal-only" id="qualityGrid"></div>
@@ -1040,6 +1093,7 @@ function updateReportFromDataset(){
   renderPromos();
   renderSources();
   renderQualityAndReconciliation();
+  renderDecisionBrief();
   renderAg();
   try{if(chartR||chartM)initCharts();}catch(e){}
 }
@@ -1121,6 +1175,50 @@ function renderQualityAndReconciliation(){
   ].map(([label,value])=>`<div class="quality-card"><div class="quality-v">${value}</div><div class="quality-l">${label}</div></div>`).join('');
   const recon=getReconciliation().filter(r=>r.status!=='Есть у Axoft, нет файла партнёра').slice(0,5);
   rEl.innerHTML=`<div class="bt">Сверка источников и расхождения</div>`+recon.map(r=>`<div class="recon-item"><div><div class="recon-title">${r.client.name}</div><div class="recon-text">Axoft: ${r.axoft} млн · партнёр: ${r.partner} млн · внешний сигнал: ${r.external} млн · воронка: ${r.pipeline} млн<br>${r.action}</div></div><div class="recon-status">${r.status}</div></div>`).join('');
+}
+
+function renderDecisionBrief(){
+  const p=axMaps.partners[currentPartnerId]; if(!p)return;
+  const hyps=roleHypotheses().map(h=>({h,score:scoreHypothesis(h)})).sort((a,b)=>b.score.total-a.score.total).slice(0,3);
+  const promos=axData.promotions.filter(pr=>pr.role===selectedRole||(selectedRole==='partner'&&pr.role==='partner'));
+  const q=getQuality();
+  const totalPot=hyps.reduce((sum,x)=>sum+x.h.potentialM,0);
+  const avg=hyps.length?Math.round(hyps.reduce((sum,x)=>sum+x.score.total,0)/hyps.length):0;
+  const top=hyps[0];
+  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+  set('briefScore',avg);
+  const hypWord=hyps.length===1?'приоритетная возможность':'приоритетные возможности';
+  set('briefSummary',`${roleScenarios[selectedRole].title}: ${hyps.length} ${hypWord} на ${totalPot} млн руб. Качество данных ${q.overall}%, есть расхождения для уточнения на встрече.`);
+  if(top){
+    const product=axMaps.products[top.h.productId], vendor=axMaps.vendors[product.vendorId], client=axMaps.clients[top.h.clientId];
+    set('briefOpportunity',`${product.name} для ${client.name}`);
+    set('briefOpportunityText',`Score ${top.score.total}/100, потенциал ${top.h.potentialM} млн руб. ${top.h.reason}`);
+    set('briefWhy',`${client.industry}: ${product.category}`);
+    set('briefWhyText',`Лучший вход через ${vendor.name}. Обсуждать как прикладную возможность, не как общий обзор портфеля.`);
+  } else {
+    set('briefOpportunity','Нет гипотез для выбранной роли');
+    set('briefOpportunityText','Переключите роль или партнёра.');
+    set('briefWhy','Недостаточно данных');
+    set('briefWhyText','Нужно расширить историю продаж или файл партнёра.');
+  }
+  if(promos[0]){
+    const promo=promos[0], vendor=axMaps.vendors[promo.vendorId];
+    set('briefAsk',`${promo.type}: ${vendor.name}`);
+    set('briefAskText',`${promo.title}. Попросить: ${promo.askVendor}. Срок: до ${promo.validTo}.`);
+  } else {
+    set('briefAsk','Запросить пресейл');
+    set('briefAskText','Для роли нет отдельной акции, стоит запросить демо и спецусловия у вендор-менеджера.');
+  }
+  const actions=document.getElementById('briefActions'); if(!actions)return;
+  actions.innerHTML=hyps.map((x,idx)=>{
+    const product=axMaps.products[x.h.productId], client=axMaps.clients[x.h.clientId];
+    return `<button class="brief-action ${idx===0?'primary':''}" onclick="addBriefHypothesis('${product.name} — ${client.name}',${x.h.potentialM})">${idx===0?'Добавить главное':'Добавить'}: ${product.name}</button>`;
+  }).join('')+`<button class="brief-action" onclick="goSec('sec-hyp',document.querySelector('[data-sec=sec-hyp]'))">Все гипотезы</button><button class="brief-action" onclick="goSec('sec-ag',document.querySelector('[data-sec=sec-ag]'))">Повестка</button>`;
+}
+
+function addBriefHypothesis(title,pot){
+  if(!agItems.some(i=>i.title===title)){agItems.push({title,pot,type:'partner'});totalPot+=pot;updateCtr();renderAg();toast('✓ Добавлено в повестку');}
+  else toast('Уже в повестке');
 }
 
 // ── BACK ──
