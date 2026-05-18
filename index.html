@@ -119,6 +119,11 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray);color:va
 .nbtn:hover{background:rgba(255,255,255,.13);color:white;}
 .pdf-btn{padding:5px 12px;background:rgba(0,173,239,.15);border:1px solid rgba(0,173,239,.35);border-radius:20px;color:var(--blue);font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;transition:.2s;white-space:nowrap;display:flex;align-items:center;gap:4px;}
 .pdf-btn:hover{background:var(--blue);color:white;}
+.mode-btn{padding:5px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:20px;color:rgba(255,255,255,.7);font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;transition:.2s;white-space:nowrap;}
+.mode-btn.partner{background:rgba(0,178,124,.15);border-color:rgba(0,178,124,.35);color:var(--green);}
+.partner-mode .internal-only{display:none!important;}
+.partner-mode .partner-redact::after{content:'скрыто для партнёрской версии';font-size:11px;color:var(--muted);font-weight:600;}
+.partner-mode .partner-redact>*{display:none!important;}
 
 /* ══ REPORT ══ */
 .rc{max-width:980px;margin:0 auto;padding:20px;}
@@ -197,6 +202,22 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray);color:va
 .promo-card .tnm{display:flex;justify-content:space-between;gap:10px;}
 .promo-meta{font-size:11px;color:var(--muted);margin:5px 0 8px;line-height:1.45;}
 .promo-ask{font-size:12px;color:var(--mid);background:var(--gray);border-radius:6px;padding:8px 10px;line-height:1.45;}
+.quality-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;}
+.quality-card{background:var(--gray);border-radius:8px;padding:12px;border-top:3px solid var(--blue);}
+.quality-card:nth-child(2){border-top-color:var(--teal);}
+.quality-card:nth-child(3){border-top-color:var(--green);}
+.quality-card:nth-child(4){border-top-color:var(--dark);}
+.quality-v{font-size:20px;font-weight:800;color:var(--dark);line-height:1;}
+.quality-l{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.35;}
+.recon-list{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;}
+.recon-item{display:grid;grid-template-columns:1fr auto;gap:12px;background:var(--gray);border-radius:8px;padding:10px 12px;border-left:3px solid var(--blue);}
+.recon-title{font-size:12px;font-weight:700;color:var(--dark);margin-bottom:3px;}
+.recon-text{font-size:11px;color:var(--mid);line-height:1.45;}
+.recon-status{font-size:11px;font-weight:700;color:var(--teal);white-space:nowrap;}
+.score-wrap{margin-top:8px;background:var(--gray);border-radius:7px;padding:8px 10px;}
+.score-head{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:700;margin-bottom:5px;}
+.score-bar{height:6px;background:var(--border);border-radius:4px;overflow:hidden;}
+.score-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--blue));border-radius:4px;}
 
 /* hyp */
 .hlist{display:flex;flex-direction:column;gap:10px;}
@@ -358,7 +379,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray);color:va
 /* mobile */
 @media(max-width:640px){
   .krow{grid-template-columns:1fr 1fr;}
-  .crow,.tlist,.qgrid,.scenario-grid,.source-list,.promo-list{grid-template-columns:1fr;}
+  .crow,.tlist,.qgrid,.scenario-grid,.source-list,.promo-list,.quality-grid{grid-template-columns:1fr;}
   .role-grid{grid-template-columns:1fr 1fr;}
   .glist{grid-template-columns:1fr;}
   .clbody.open{grid-template-columns:1fr;}
@@ -487,6 +508,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray);color:va
     <div class="nright">
       <div class="pctr"><span class="pctrl">В повестке:</span><span class="pctrv" id="pcv">0 млн</span></div>
       <div class="timer-box" id="timerBox" onclick="toggleTimer()" title="Таймер встречи"><span style="font-size:11px">⏱</span><span class="timer-val" id="timerVal">00:00</span></div>
+      <button class="mode-btn" id="modeBtn" onclick="toggleDocMode()">Внутренняя</button>
       <button class="pdf-btn" onclick="exportPDF()">⬇ PDF</button>
       <button class="nbtn" onclick="goBack()">← Новый</button>
     </div>
@@ -689,6 +711,8 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray);color:va
         <div class="ctit"><div class="ico" style="background:var(--blue10)">DB</div>Датасет и источники</div>
         <div class="csub" id="datasetSummary">Демонстрационный датасет: 5 партнёров, клиенты, сделки, продукты, вендоры, акции и гипотезы.</div>
         <div class="div"></div>
+        <div class="quality-grid internal-only" id="qualityGrid"></div>
+        <div class="recon-list internal-only" id="reconList"></div>
         <div class="source-list" id="sourceList"></div>
       </div>
     </div>
@@ -736,6 +760,7 @@ let chartR, chartM, observer;
 let cntInterval=null;
 let selectedRole='partner';
 let currentPartnerId='p01';
+let docMode='internal';
 const axData=window.AX_DATA||{partners:[],clients:[],vendors:[],products:[],sales:[],promotions:[],hypotheses:[],sources:[],roles:[]};
 const mapById=(arr)=>Object.fromEntries((arr||[]).map(x=>[x.id,x]));
 const axMaps={
@@ -932,6 +957,52 @@ function roleHypotheses(){
   return axData.hypotheses.filter(h=>h.partnerId===currentPartnerId && (selectedRole==='partner'||h.role===selectedRole));
 }
 
+function scoreHypothesis(h){
+  const potentialScore=Math.min(5,Math.max(1,Math.round(h.potentialM/6)));
+  const probabilityScore=h.source.includes('Воронка')?5:h.source.includes('Axoft')?4:h.source.includes('партнёр')||h.source.includes('Партнёр')?3:4;
+  const urgencyScore=h.reason.includes('КИИ')||h.reason.includes('пилот')||h.reason.includes('Открытая')?5:h.priority===1?4:3;
+  const simplicityScore=h.role==='partner'?5:h.role==='security'?4:h.role==='infra'?4:3;
+  const strategicScore=h.role==='industry'||h.reason.includes('КИИ')||h.reason.includes('DevSecOps')?5:4;
+  const total=Math.round((potentialScore*.3+probabilityScore*.25+urgencyScore*.2+simplicityScore*.1+strategicScore*.15)*20);
+  return {total,potentialScore,probabilityScore,urgencyScore,simplicityScore,strategicScore};
+}
+
+function getQuality(){
+  const sales=getPartnerSales();
+  const sourceTypes=new Set(sales.map(s=>s.source)).size;
+  const productCompleteness=Math.round(sales.filter(s=>s.vendor.name&&s.product.name&&s.product.category).length/Math.max(1,sales.length)*100);
+  const sourceCoverage=Math.round(sourceTypes/4*100);
+  const partnerFileCoverage=Math.round(sales.filter(s=>s.source==='Партнёр').length/Math.max(1,sales.length)*100);
+  const pipelineCoverage=Math.round(sales.filter(s=>s.status!=='Закрыта').length/Math.max(1,sales.length)*100);
+  const overall=Math.round(productCompleteness*.35+sourceCoverage*.2+partnerFileCoverage*.2+pipelineCoverage*.25);
+  return {overall,productCompleteness,sourceCoverage,partnerFileCoverage,pipelineCoverage};
+}
+
+function getReconciliation(){
+  const byClient={};
+  getPartnerSales().forEach(s=>(byClient[s.clientId] ||= []).push(s));
+  return Object.entries(byClient).map(([clientId,items])=>{
+    const axoft=items.filter(s=>s.source==='Axoft').reduce((sum,s)=>sum+s.revenueM,0);
+    const partner=items.filter(s=>s.source==='Партнёр').reduce((sum,s)=>sum+s.revenueM,0);
+    const external=items.filter(s=>s.source==='Внешний источник').reduce((sum,s)=>sum+s.revenueM,0);
+    const pipeline=items.filter(s=>!['Axoft','Партнёр','Внешний источник'].includes(s.source)).reduce((sum,s)=>sum+s.revenueM,0);
+    let status='Совпадает частично',action='Подтвердить актуальность на встрече';
+    if(partner>0&&axoft===0){status='Есть у партнёра, нет у Axoft';action='Обсудить возврат оборота через Axoft';}
+    if(axoft>0&&partner===0&&external===0){status='Есть у Axoft, нет файла партнёра';}
+    if(external>0){status='Есть внешний сигнал';action='Проверить тендер/новость и назначить владельца';}
+    return {client:axMaps.clients[clientId],axoft,partner,external,pipeline,status,action};
+  });
+}
+
+function toggleDocMode(){
+  docMode=docMode==='internal'?'partner':'internal';
+  document.body.classList.toggle('partner-mode',docMode==='partner');
+  const btn=document.getElementById('modeBtn');
+  btn.textContent=docMode==='partner'?'Партнёрская':'Внутренняя';
+  btn.classList.toggle('partner',docMode==='partner');
+  toast(docMode==='partner'?'Партнёрская версия: внутренние данные скрыты':'Внутренняя версия: все данные показаны');
+}
+
 function updateReportFromDataset(){
   if(!axData.partners.length)return;
   const p=axMaps.partners[currentPartnerId]||axData.partners[0];
@@ -968,6 +1039,7 @@ function updateReportFromDataset(){
   renderTrends();
   renderPromos();
   renderSources();
+  renderQualityAndReconciliation();
   renderAg();
   try{if(chartR||chartM)initCharts();}catch(e){}
 }
@@ -978,8 +1050,9 @@ function renderHypotheses(){
   list.innerHTML=hyp.map(h=>{
     const product=axMaps.products[h.productId], vendor=axMaps.vendors[product.vendorId], client=axMaps.clients[h.clientId];
     const pr=h.priority===1?'p1':h.priority===2?'p2':'p3';
+    const score=scoreHypothesis(h);
     return `<div class="hcard ${pr}" data-pr="${pr}" data-pot="${h.potentialM}" data-title="${product.name} — ${client.name}">
-      <div><div class="hp">${product.name}</div><div class="hv">${vendor.name} · ${client.name} · ${client.industry}</div><div class="hlog"><strong>Логика:</strong> ${h.reason}</div><div class="tags"><span class="tag tb">${product.category}</span><span class="tag tg">${h.source}</span><span class="tag to">Потенциал ${h.potentialM} млн</span></div></div>
+      <div><div class="hp">${product.name}</div><div class="hv">${vendor.name} · ${client.name} · ${client.industry}</div><div class="hlog"><strong>Логика:</strong> ${h.reason}</div><div class="tags"><span class="tag tb">${product.category}</span><span class="tag tg internal-only">${h.source}</span><span class="tag to">Потенциал ${h.potentialM} млн</span></div><div class="score-wrap"><div class="score-head"><span>Score: ${score.total}/100</span><span class="internal-only">потенциал ${score.potentialScore} · вероятность ${score.probabilityScore} · срочность ${score.urgencyScore}</span></div><div class="score-bar"><div class="score-fill" style="width:${score.total}%"></div></div></div></div>
       <div class="hr"><div class="pb ${pr}">Приоритет ${h.priority}</div><div class="pot">Потенциал<strong>${h.potentialM} млн</strong>2026</div><button class="abtn" onclick="togAg(this)">+ В повестку</button></div>
     </div>`;
   }).join('') || '<div class="hlog">Для выбранной роли пока нет гипотез. Переключите роль или партнёра.</div>';
@@ -1034,6 +1107,20 @@ function renderSources(){
   const list=document.getElementById('sourceList'); if(!list)return;
   document.getElementById('datasetSummary').textContent=`Датасет: ${axData.partners.length} партнёров, ${axData.clients.length} клиентов, ${axData.sales.length} сделок/статусов, ${axData.vendors.length} вендоров, ${axData.products.length} продуктов, ${axData.promotions.length} спецакций.`;
   list.innerHTML=axData.sources.map(s=>`<div class="source-item"><a href="${s.url}" target="_blank" rel="noopener">${s.title}</a><div>${s.url}</div></div>`).join('');
+}
+
+function renderQualityAndReconciliation(){
+  const qEl=document.getElementById('qualityGrid'), rEl=document.getElementById('reconList');
+  if(!qEl||!rEl)return;
+  const q=getQuality();
+  qEl.innerHTML=[
+    ['Итоговое качество',q.overall+'%'],
+    ['Полнота продуктов',q.productCompleteness+'%'],
+    ['Покрытие источников',q.sourceCoverage+'%'],
+    ['Файл партнёра',q.partnerFileCoverage+'%']
+  ].map(([label,value])=>`<div class="quality-card"><div class="quality-v">${value}</div><div class="quality-l">${label}</div></div>`).join('');
+  const recon=getReconciliation().filter(r=>r.status!=='Есть у Axoft, нет файла партнёра').slice(0,5);
+  rEl.innerHTML=`<div class="bt">Сверка источников и расхождения</div>`+recon.map(r=>`<div class="recon-item"><div><div class="recon-title">${r.client.name}</div><div class="recon-text">Axoft: ${r.axoft} млн · партнёр: ${r.partner} млн · внешний сигнал: ${r.external} млн · воронка: ${r.pipeline} млн<br>${r.action}</div></div><div class="recon-status">${r.status}</div></div>`).join('');
 }
 
 // ── BACK ──
@@ -1192,6 +1279,7 @@ function copySummary(){navigator.clipboard.writeText(document.getElementById('su
 // ── PDF EXPORT ──
 function exportPDF(){
   toast('Подготавливаю PDF...');
+  document.body.classList.toggle('partner-mode',docMode==='partner');
   const closedBodies=[];
   document.querySelectorAll('.clbody').forEach(b=>{
     if(!b.classList.contains('open')){closedBodies.push(b);b.classList.add('open');b.previousElementSibling.querySelector('.chev').style.transform='rotate(180deg)';}
@@ -1230,6 +1318,7 @@ window.addEventListener('load',()=>{
     selectedRole=autoRole;
     document.querySelectorAll('.role-btn').forEach(b=>b.classList.toggle('on',b.dataset.role===autoRole));
   }
+  if(params.get('mode')==='partner')toggleDocMode();
   if(autoPartner&&axMaps.partners[autoPartner]){
     currentPartnerId=autoPartner;
     partner=axMaps.partners[autoPartner].name;

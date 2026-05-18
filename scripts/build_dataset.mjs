@@ -56,6 +56,16 @@ const salesRows = dataset.sales.map(([partnerId, clientId, period, source, produ
   };
 });
 
+function scoreHypothesis(h) {
+  const potentialScore = Math.min(5, Math.max(1, Math.round(h.potentialM / 6)));
+  const probabilityScore = h.source.includes("Воронка") ? 5 : h.source.includes("Axoft") ? 4 : h.source.includes("партнёр") || h.source.includes("Партнёр") ? 3 : 4;
+  const urgencyScore = h.reason.includes("КИИ") || h.reason.includes("пилот") || h.reason.includes("Открытая") ? 5 : h.priority === 1 ? 4 : 3;
+  const simplicityScore = h.role === "partner" ? 5 : h.role === "security" ? 4 : h.role === "infra" ? 4 : 3;
+  const strategicScore = h.role === "industry" || h.reason.includes("КИИ") || h.reason.includes("DevSecOps") ? 5 : 4;
+  const score = Math.round((potentialScore * 0.3 + probabilityScore * 0.25 + urgencyScore * 0.2 + simplicityScore * 0.1 + strategicScore * 0.15) * 20);
+  return { potentialScore, probabilityScore, urgencyScore, simplicityScore, strategicScore, score };
+}
+
 const productRows = dataset.products.map((p) => ({
   product_id: p.id,
   vendor_id: p.vendorId,
@@ -99,9 +109,65 @@ const hypothesisRows = dataset.hypotheses.map((h) => ({
   product: maps.products[h.productId].name,
   priority: h.priority,
   potential_m_rub: h.potentialM,
+  score_total: scoreHypothesis(h).score,
+  score_potential: scoreHypothesis(h).potentialScore,
+  score_probability: scoreHypothesis(h).probabilityScore,
+  score_urgency: scoreHypothesis(h).urgencyScore,
+  score_simplicity: scoreHypothesis(h).simplicityScore,
+  score_strategic: scoreHypothesis(h).strategicScore,
   source: h.source,
   reason: h.reason
 }));
+
+const qualityRows = dataset.partners.map((p) => {
+  const deals = salesRows.filter((d) => d.partner_id === p.id);
+  const sourceTypes = new Set(deals.map((d) => d.source)).size;
+  const clientIds = new Set(deals.map((d) => d.client_id));
+  const productCompleteness = Math.round(deals.filter((d) => d.vendor && d.product && d.category).length / Math.max(1, deals.length) * 100);
+  const sourceCoverage = Math.round(sourceTypes / 4 * 100);
+  const partnerFileCoverage = Math.round(deals.filter((d) => d.source === "Партнёр").length / Math.max(1, deals.length) * 100);
+  const pipelineCoverage = Math.round(deals.filter((d) => d.status !== "Закрыта").length / Math.max(1, deals.length) * 100);
+  const overall = Math.round(productCompleteness * 0.35 + sourceCoverage * 0.2 + partnerFileCoverage * 0.2 + pipelineCoverage * 0.25);
+  return {
+    partner_id: p.id,
+    partner: p.name,
+    records: deals.length,
+    unique_clients: clientIds.size,
+    product_completeness_pct: productCompleteness,
+    source_coverage_pct: sourceCoverage,
+    partner_file_coverage_pct: partnerFileCoverage,
+    pipeline_coverage_pct: pipelineCoverage,
+    overall_quality_pct: overall,
+    recommendation: overall >= 75 ? "Можно использовать для встречи" : "Нужна ручная сверка ключевых клиентов"
+  };
+});
+
+const reconciliationRows = dataset.partners.flatMap((p) => {
+  const deals = salesRows.filter((d) => d.partner_id === p.id);
+  const byClient = {};
+  deals.forEach((d) => (byClient[d.client_id] ||= []).push(d));
+  return Object.entries(byClient).map(([clientId, items]) => {
+    const axoft = items.filter((d) => d.source === "Axoft").reduce((s, d) => s + d.revenue_m_rub, 0);
+    const partner = items.filter((d) => d.source === "Партнёр").reduce((s, d) => s + d.revenue_m_rub, 0);
+    const external = items.filter((d) => d.source === "Внешний источник").reduce((s, d) => s + d.revenue_m_rub, 0);
+    const pipeline = items.filter((d) => !["Axoft", "Партнёр", "Внешний источник"].includes(d.source)).reduce((s, d) => s + d.revenue_m_rub, 0);
+    let status = "Совпадает частично";
+    if (partner > 0 && axoft === 0) status = "Есть у партнёра, нет у Axoft";
+    if (axoft > 0 && partner === 0 && external === 0) status = "Есть у Axoft, нет файла партнёра";
+    if (external > 0) status = "Есть внешний сигнал";
+    return {
+      partner: p.name,
+      client: maps.clients[clientId].name,
+      industry: maps.clients[clientId].industry,
+      axoft_m_rub: axoft,
+      partner_file_m_rub: partner,
+      external_signal_m_rub: external,
+      pipeline_m_rub: pipeline,
+      reconciliation_status: status,
+      suggested_action: status === "Есть у партнёра, нет у Axoft" ? "Обсудить возврат оборота через Axoft" : status === "Есть внешний сигнал" ? "Проверить тендер/новость и назначить владельца" : "Подтвердить актуальность на встрече"
+    };
+  });
+});
 
 const partnerSummary = dataset.partners.map((p) => {
   const deals = salesRows.filter((d) => d.partner_id === p.id);
@@ -157,12 +223,24 @@ writeSheet("06_Спецакции", [
 
 writeSheet("07_Гипотезы", [
   "hypothesis_id", "partner", "role", "client", "industry", "vendor", "product",
-  "priority", "potential_m_rub", "source", "reason"
-], hypothesisRows, [90, 220, 180, 240, 130, 170, 220, 80, 110, 150, 420]);
+  "priority", "potential_m_rub", "score_total", "score_potential", "score_probability",
+  "score_urgency", "score_simplicity", "score_strategic", "source", "reason"
+], hypothesisRows, [90, 220, 180, 240, 130, 170, 220, 80, 110, 90, 90, 90, 90, 90, 90, 150, 420]);
 
 writeSheet("08_Источники", [
   "id", "title", "url"
 ], dataset.sources, [110, 420, 520]);
+
+writeSheet("09_Качество_данных", [
+  "partner_id", "partner", "records", "unique_clients", "product_completeness_pct",
+  "source_coverage_pct", "partner_file_coverage_pct", "pipeline_coverage_pct",
+  "overall_quality_pct", "recommendation"
+], qualityRows, [90, 220, 90, 100, 130, 130, 140, 130, 130, 280]);
+
+writeSheet("10_Сверка_источников", [
+  "partner", "client", "industry", "axoft_m_rub", "partner_file_m_rub",
+  "external_signal_m_rub", "pipeline_m_rub", "reconciliation_status", "suggested_action"
+], reconciliationRows, [220, 240, 130, 100, 120, 140, 110, 190, 280]);
 
 const outDir = "data";
 await fs.mkdir(outDir, { recursive: true });
