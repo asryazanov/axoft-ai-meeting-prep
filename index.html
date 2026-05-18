@@ -188,6 +188,15 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray);color:va
 .scenario-text{font-size:12px;color:var(--mid);line-height:1.45;}
 .scenario-list{display:flex;flex-wrap:wrap;gap:5px;}
 .scenario-list span{font-size:11px;background:white;border:1px solid var(--border);border-radius:18px;padding:3px 8px;color:var(--mid);font-weight:600;}
+.source-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.source-item{background:var(--gray);border-radius:8px;padding:10px 12px;border-left:3px solid var(--teal);}
+.source-item a{font-size:12px;font-weight:700;color:var(--dark);text-decoration:none;}
+.source-item div{font-size:11px;color:var(--muted);line-height:1.4;margin-top:3px;word-break:break-word;}
+.promo-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.promo-card{border:1px solid var(--border);border-radius:10px;padding:14px;background:white;border-left:4px solid var(--green);}
+.promo-card .tnm{display:flex;justify-content:space-between;gap:10px;}
+.promo-meta{font-size:11px;color:var(--muted);margin:5px 0 8px;line-height:1.45;}
+.promo-ask{font-size:12px;color:var(--mid);background:var(--gray);border-radius:6px;padding:8px 10px;line-height:1.45;}
 
 /* hyp */
 .hlist{display:flex;flex-direction:column;gap:10px;}
@@ -349,7 +358,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray);color:va
 /* mobile */
 @media(max-width:640px){
   .krow{grid-template-columns:1fr 1fr;}
-  .crow,.tlist,.qgrid,.scenario-grid{grid-template-columns:1fr;}
+  .crow,.tlist,.qgrid,.scenario-grid,.source-list,.promo-list{grid-template-columns:1fr;}
   .role-grid{grid-template-columns:1fr 1fr;}
   .glist{grid-template-columns:1fr;}
   .clbody.open{grid-template-columns:1fr;}
@@ -389,9 +398,6 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray);color:va
         <span class="sico">🔍</span>
         <input type="text" class="si" id="pInput" placeholder="Начните вводить название компании..." autocomplete="off" oninput="onPI(this.value)" onblur="setTimeout(()=>{document.getElementById('acd').style.display='none'},160)">
         <div class="ac" id="acd">
-          <div class="aci" onclick="selP('ООО «Техносфера»')"><span>🏢</span><div><div style="font-weight:600">ООО «Техносфера»</div><div class="acm">Реселлер · Екатеринбург · Оборот 1,2 млрд</div></div></div>
-          <div class="aci" onclick="selP('АО «ИТ-Групп»')"><span>🏢</span><div><div style="font-weight:600">АО «ИТ-Групп»</div><div class="acm">Экспертный партнёр · Москва · Оборот 118 млн</div></div></div>
-          <div class="aci" onclick="selP('ООО «ЦифраТех»')"><span>🏢</span><div><div style="font-weight:600">ООО «ЦифраТех»</div><div class="acm">Реселлер · Новосибирск · Оборот 29 млн</div></div></div>
         </div>
       </div>
       <div class="fl">Сценарий подготовки</div>
@@ -475,6 +481,8 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray);color:va
     <div class="ntab" data-sec="sec-hyp" onclick="goSec('sec-hyp',this)">Гипотезы</div>
     <div class="ntab" data-sec="sec-cli" onclick="goSec('sec-cli',this)">Клиенты</div>
     <div class="ntab" data-sec="sec-gap" onclick="goSec('sec-gap',this)">Пробелы</div>
+    <div class="ntab" data-sec="sec-promo" onclick="goSec('sec-promo',this)">Акции</div>
+    <div class="ntab" data-sec="sec-data" onclick="goSec('sec-data',this)">Датасет</div>
     <div class="ntab" data-sec="sec-ag" onclick="goSec('sec-ag',this)">Повестка</div>
     <div class="nright">
       <div class="pctr"><span class="pctrl">В повестке:</span><span class="pctrv" id="pcv">0 млн</span></div>
@@ -590,7 +598,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray);color:va
           <button class="fb" onclick="fHyp('p3',this)">Приоритет 3</button>
         </div>
         <div class="div"></div>
-        <div class="hlist">
+        <div class="hlist" id="hypList">
           <div class="hcard p1" data-pr="p1" data-pot="15" data-title="SIEM — RUSIEM">
             <div><div class="hp">SIEM — Security Information &amp; Event Management</div><div class="hv">RUSIEM · Axoft (Фокусный вендор)</div><div class="hlog"><strong>Логика:</strong> партнёр активно продаёт антивирусную защиту 6 клиентам промышленного сектора. По требованиям ФСТЭК, объекты КИИ обязаны внедрить SIEM с 2025 года. Минимум 4 клиента попадают под требование. Ни одной сделки по SIEM в данных нет. RUSIEM — российское SIEM-решение, Axoft фокусный дистрибутор.</div><div class="tags"><span class="tag tb">Регуляторный драйвер</span><span class="tag tg">КИИ / ФСТЭК</span><span class="tag to">Нет у партнёра</span></div></div>
             <div class="hr"><div class="pb p1">Приоритет 1</div><div class="pot">Потенциал<strong>45–65 млн</strong>4 сделки · H2 2026</div><button class="abtn" onclick="togAg(this)">+ В повестку</button></div>
@@ -614,6 +622,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray);color:va
         <div class="csub">Нажмите на клиента, чтобы развернуть детали. Каждую гипотезу можно добавить в повестку.</div>
         <div class="srclg"><span><span class="src sa">Axoft</span> CRM Axoft</span><span><span class="src sp2">Партнёр</span> файл партнёра</span><span><span class="src se">Внешний</span> тендеры / ФСТЭК</span></div>
         <div class="div"></div>
+        <div id="clientList">
 
         <div class="clcard">
           <div class="clh" onclick="togCl(this)"><div><div class="cln"><span class="clnum">1</span>АО «УралМашЗавод»</div><div class="clm"><span class="cb cbi">🏭 Машиностроение</span><span class="cb cbs">5 000+ сотр.</span><span class="cb cbr">📍 Екатеринбург</span></div></div><div style="display:flex;align-items:center;gap:10px"><div><div class="clrv">320 млн</div><div class="clrl">общий оборот с клиентом</div></div><div class="chev">▼</div></div></div>
@@ -639,6 +648,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray);color:va
           <div class="clh" onclick="togCl(this)"><div><div class="cln"><span class="clnum">5</span>ПАО «Энергосеть Урала»</div><div class="clm"><span class="cb cbi">⚡ Энергетика</span><span class="cb cbs">3 500 сотр.</span><span class="cb cbr">📍 Пермь</span></div></div><div style="display:flex;align-items:center;gap:10px"><div><div class="clrv">62 млн</div><div class="clrl">общий оборот с клиентом</div></div><div class="chev">▼</div></div></div>
           <div class="clbody"><div><div class="bt">Уже куплено</div><div class="ali"><div class="ald"></div><div>Серверы Гравитон<span class="src sa">Axoft</span></div></div><div class="ali"><div class="ald"></div><div>КриптоПро СКЗИ<span class="src sa">Axoft</span></div></div><div class="ali"><div class="ald"></div><div>Открытый тендер на DLP<span class="src se">Внешний</span></div></div></div><div><div class="bt">Гипотезы</div><div class="chlist"><div class="chy"><div><div class="chyp2">InfoWatch Traffic Monitor (DLP)</div><div class="chyr"><em>Открыт тендер прямо сейчас</em> — горячий лид. Axoft — авторизованный дистрибутор.</div><button class="chabtn" onclick="togCliAg(this,'DLP — Энергосеть Урала',14)">+ В повестку</button></div><div class="chyv">~14 млн</div></div><div class="chy tl"><div><div class="chyp2">ИнфоТеКС ViPNet</div><div class="chyr">Энергетика — объект КИИ. КриптоПро уже есть — <em>ViPNet логично дополняет</em> инфраструктуру.</div><button class="chabtn" onclick="togCliAg(this,'ViPNet — Энергосеть Урала',11)">+ В повестку</button></div><div class="chyv">~11 млн</div></div></div></div></div>
         </div>
+        </div>
       </div>
     </div>
 
@@ -647,7 +657,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray);color:va
       <div class="card">
         <div class="ctit"><div class="ico" style="background:var(--teal10)">⚡</div>Белые пятна — партнёр продаёт не через Axoft</div>
         <div class="div"></div>
-        <div class="glist">
+        <div class="glist" id="gapList">
           <div class="gcard" id="gc0"><div class="ghd"><div class="gnm">Kaspersky EDR</div><div class="gsz">~28 млн/год</div></div><div class="gds">Закупает через другого дистрибутора. Axoft — авторизованный дистрибутор с лучшими условиями в Enterprise.</div><button class="gbtn" onclick="togGap(this,'Kaspersky EDR — консолидация',28,'gc0')">Обсудить</button></div>
           <div class="gcard" id="gc1"><div class="ghd"><div class="gnm">Cisco NGFW → Ideco / UserGate</div><div class="gsz">~45 млн/год</div></div><div class="gds">Cisco под санкционным риском — поддержка и обновления под угрозой. Axoft предлагает замену: Ideco UTM (Фокусный) и UserGate NGFW (Стратегический) — российские NGFW с полным циклом поддержки.</div><button class="gbtn" onclick="togGap(this,'Замена Cisco: Ideco / UserGate',45,'gc1')">Обсудить</button></div>
           <div class="gcard" id="gc2"><div class="ghd"><div class="gnm">1С → Информатика CPM/MES</div><div class="gsz">~18 млн/год</div></div><div class="gds">1С не в портфеле Axoft. Для промышленных клиентов альтернатива: Информатика (CPM, MES, BPM) — фокусный вендор Axoft, закрывает управление производством и ресурсами. Плюс Колибри-АРМ по ITAM/UEM.</div><button class="gbtn" onclick="togGap(this,'Альтернатива 1С: Информатика CPM/MES',18,'gc2')">Обсудить</button></div>
@@ -656,10 +666,30 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray);color:va
       <div class="card">
         <div class="ctit"><div class="ico" style="background:var(--teal10)">📈</div>Трендовые направления</div>
         <div class="div"></div>
-        <div class="tlist">
+        <div class="tlist" id="trendList">
           <div class="tcard" id="tc0"><div class="tnm">🏭 OT Security для промышленности</div><div class="tds">3 клиента партнёра — производственные предприятия с АСУТП. Рынок OT Security растёт на 40%/год.</div><div class="tft">✓ Прямое попадание в клиентскую базу</div><button class="tbtn" onclick="togTrend(this,'OT Security — новое направление',22,'tc0')">Добавить в повестку</button></div>
           <div class="tcard" id="tc1"><div class="tnm">🤖 Импортозамещение инфраструктуры</div><div class="tds">2 федеральных клиента должны завершить переход до 2027. Axoft имеет полный портфель российского ПО.</div><div class="tft">✓ Регуляторный дедлайн создаёт срочность</div><button class="tbtn" onclick="togTrend(this,'Импортозамещение — стратегия партнёра',15,'tc1')">Добавить в повестку</button></div>
         </div>
+      </div>
+    </div>
+
+    <!-- PROMOTIONS -->
+    <div class="rs" id="sec-promo">
+      <div class="card">
+        <div class="ctit"><div class="ico" style="background:var(--green10)">%</div>Спецакции и предложения вендоров</div>
+        <div class="csub">Подбираются по выбранной роли и применимы к гипотезам в отчёте. Условия демонстрационные.</div>
+        <div class="div"></div>
+        <div class="promo-list" id="promoList"></div>
+      </div>
+    </div>
+
+    <!-- DATASET / SOURCES -->
+    <div class="rs" id="sec-data">
+      <div class="card">
+        <div class="ctit"><div class="ico" style="background:var(--blue10)">DB</div>Датасет и источники</div>
+        <div class="csub" id="datasetSummary">Демонстрационный датасет: 5 партнёров, клиенты, сделки, продукты, вендоры, акции и гипотезы.</div>
+        <div class="div"></div>
+        <div class="source-list" id="sourceList"></div>
       </div>
     </div>
 
@@ -698,12 +728,24 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray);color:va
   </div>
 </div>
 
+<script src="data/meeting_prep_dataset.js"></script>
 <script>
 // ── STATE ──
 let partner='', agItems=[], totalPot=0, timerSec=0, timerRun=false, timerInt=null;
 let chartR, chartM, observer;
 let cntInterval=null;
 let selectedRole='partner';
+let currentPartnerId='p01';
+const axData=window.AX_DATA||{partners:[],clients:[],vendors:[],products:[],sales:[],promotions:[],hypotheses:[],sources:[],roles:[]};
+const mapById=(arr)=>Object.fromEntries((arr||[]).map(x=>[x.id,x]));
+const axMaps={
+  partners:mapById(axData.partners),
+  clients:mapById(axData.clients),
+  vendors:mapById(axData.vendors),
+  products:mapById(axData.products),
+  roles:mapById(axData.roles),
+  sources:mapById(axData.sources)
+};
 const roleScenarios={
   partner:{
     title:'Партнёрский менеджер',
@@ -762,12 +804,22 @@ function showScreen(id, displayMode){
 }
 
 // ── LAUNCH ──
-function onPI(v){document.getElementById('acd').style.display=v.length>1?'block':'none';}
-function selP(n){document.getElementById('pInput').value=n;document.getElementById('acd').style.display='none';partner=n;document.getElementById('genBtn').disabled=false;toast('✓ Выбрано: '+n);}
+function renderPartnerOptions(filter=''){
+  const q=filter.toLowerCase();
+  const list=axData.partners.filter(p=>!q||p.name.toLowerCase().includes(q)||p.city.toLowerCase().includes(q)||p.focus.toLowerCase().includes(q));
+  document.getElementById('acd').innerHTML=list.map(p=>`<div class="aci" onclick="selP('${p.id}')"><span>🏢</span><div><div style="font-weight:600">${p.name}</div><div class="acm">${p.type} · ${p.city} · Оборот ${p.revenueM} млн · ${p.focus}</div></div></div>`).join('');
+}
+function onPI(v){renderPartnerOptions(v);document.getElementById('acd').style.display=v.length>1?'block':'none';}
+function selP(id){
+  const p=axMaps.partners[id]||axData.partners[0];
+  currentPartnerId=p.id;partner=p.name;
+  document.getElementById('pInput').value=p.name;document.getElementById('acd').style.display='none';document.getElementById('genBtn').disabled=false;toast('✓ Выбрано: '+p.name);
+}
 function selectRole(role,btn){
   selectedRole=role;
   document.querySelectorAll('.role-btn').forEach(b=>b.classList.remove('on'));
   btn.classList.add('on');
+  if(document.getElementById('s-report').style.display!=='none') updateReportFromDataset();
   toast('Сценарий: '+roleScenarios[role].title);
 }
 function togSrc(r){r.querySelector('.tog').classList.toggle('on');}
@@ -786,16 +838,7 @@ function startGen(){
   showScreen('s-loading','flex');
   window.scrollTo(0,0);
 
-  // Заполняем имя партнёра
-  document.getElementById('lpn').textContent=partner;
-  document.getElementById('repT').textContent=partner;
-  document.getElementById('pdfTitle').textContent=partner;
-  document.getElementById('sumPartner').textContent=partner;
-  updateRoleScenario();
-  const d=new Date();
-  const ds=d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
-  document.getElementById('repDate').textContent='Встреча '+ds+' · '+roleScenarios[selectedRole].title+' · Менеджер: Иванов Д.А.';
-  document.getElementById('pdfDate').textContent='Дата: '+ds;
+  prepareReportHeaders();
 
   // Сброс и запуск шагов
   const ids=['ls0','ls1','ls2','ls3','ls4','ls5'];
@@ -835,11 +878,27 @@ function startGen(){
   nx();
 }
 
+function prepareReportHeaders(){
+  const p=axMaps.partners[currentPartnerId]||axData.partners[0];
+  partner=p.name;
+  document.getElementById('lpn').textContent=partner;
+  document.getElementById('repT').textContent=partner;
+  document.getElementById('pdfTitle').textContent=partner;
+  document.getElementById('sumPartner').textContent=partner;
+  updateRoleScenario();
+  const d=new Date();
+  const ds=d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('repDate').textContent='Встреча '+ds+' · '+roleScenarios[selectedRole].title+' · Менеджер: '+p.manager;
+  document.getElementById('pdfDate').textContent='Дата: '+ds;
+  updateReportFromDataset();
+}
+
 // ── SHOW REPORT (прямой переход без fadeTransition) ──
 function showReport(){
   if(cntInterval){clearInterval(cntInterval);cntInterval=null;}
   showScreen('s-report','block');
   updateRoleScenario();
+  updateReportFromDataset();
   try{window.scrollTo({top:0,behavior:'instant'});}catch(e){window.scrollTo(0,0);}
   try{initCharts();}catch(e){console.warn('Charts init failed:',e);}
   renderAg();
@@ -857,6 +916,124 @@ function updateRoleScenario(){
   set('roleOutcome',r.outcome);
   const templates=document.getElementById('roleTemplates');
   if(templates)templates.innerHTML=r.templates.map(t=>`<span>${t}</span>`).join('');
+}
+
+function getPartnerSales(){
+  return axData.sales.filter(s=>s[0]===currentPartnerId).map((s,idx)=>{
+    const [partnerId,clientId,period,source,productId,status,revenueM,marginM,direction,comment]=s;
+    const product=axMaps.products[productId]||{};
+    const vendor=axMaps.vendors[product.vendorId]||{};
+    const client=axMaps.clients[clientId]||{};
+    return {idx,partnerId,clientId,period,source,productId,status,revenueM,marginM,direction,comment,product,vendor,client};
+  });
+}
+
+function roleHypotheses(){
+  return axData.hypotheses.filter(h=>h.partnerId===currentPartnerId && (selectedRole==='partner'||h.role===selectedRole));
+}
+
+function updateReportFromDataset(){
+  if(!axData.partners.length)return;
+  const p=axMaps.partners[currentPartnerId]||axData.partners[0];
+  const sales=getPartnerSales();
+  const closed=sales.filter(s=>s.status==='Закрыта');
+  const pipeline=sales.filter(s=>s.status!=='Закрыта');
+  const vendorCount=new Set(sales.map(s=>s.vendor.name)).size;
+  const hyp=roleHypotheses();
+  const potential=hyp.reduce((sum,h)=>sum+h.potentialM,0);
+  const k=document.querySelectorAll('#sec-ov .krow:first-of-type .kv');
+  if(k.length>=4){
+    k[0].textContent=closed.filter(s=>s.source==='Axoft').reduce((sum,s)=>sum+s.revenueM,0).toFixed(1).replace('.',',')+' млн';
+    k[1].textContent=vendorCount;
+    k[2].textContent=p.revenueM+' млн';
+    k[3].textContent='+'+potential+' млн';
+  }
+  const d=document.querySelectorAll('#sec-ov .krow:first-of-type .kd');
+  if(d.length>=4){
+    d[0].textContent='закрытые сделки Axoft, 2025-2026';
+    d[1].textContent='из подтверждённого портфеля Axoft';
+    d[2].textContent='Доля Axoft: '+p.axoftSharePct+'%';
+    d[3].textContent='по выбранной роли';
+  }
+  const op=document.querySelectorAll('#sec-ov .krow:nth-of-type(2) .kv');
+  if(op.length>=4){
+    op[0].textContent=closed.length;
+    op[1].textContent=pipeline.filter(s=>s.status==='Открытая ВС').length;
+    op[2].textContent=pipeline.filter(s=>s.status==='Пилот').length;
+    op[3].textContent=(closed.reduce((sum,s)=>sum+s.revenueM,0)+pipeline.reduce((sum,s)=>sum+s.revenueM,0)+potential).toFixed(1).replace('.',',')+' млн';
+  }
+  renderHypotheses();
+  renderClients();
+  renderGaps();
+  renderTrends();
+  renderPromos();
+  renderSources();
+  renderAg();
+  try{if(chartR||chartM)initCharts();}catch(e){}
+}
+
+function renderHypotheses(){
+  const list=document.getElementById('hypList'); if(!list)return;
+  const hyp=roleHypotheses();
+  list.innerHTML=hyp.map(h=>{
+    const product=axMaps.products[h.productId], vendor=axMaps.vendors[product.vendorId], client=axMaps.clients[h.clientId];
+    const pr=h.priority===1?'p1':h.priority===2?'p2':'p3';
+    return `<div class="hcard ${pr}" data-pr="${pr}" data-pot="${h.potentialM}" data-title="${product.name} — ${client.name}">
+      <div><div class="hp">${product.name}</div><div class="hv">${vendor.name} · ${client.name} · ${client.industry}</div><div class="hlog"><strong>Логика:</strong> ${h.reason}</div><div class="tags"><span class="tag tb">${product.category}</span><span class="tag tg">${h.source}</span><span class="tag to">Потенциал ${h.potentialM} млн</span></div></div>
+      <div class="hr"><div class="pb ${pr}">Приоритет ${h.priority}</div><div class="pot">Потенциал<strong>${h.potentialM} млн</strong>2026</div><button class="abtn" onclick="togAg(this)">+ В повестку</button></div>
+    </div>`;
+  }).join('') || '<div class="hlog">Для выбранной роли пока нет гипотез. Переключите роль или партнёра.</div>';
+}
+
+function renderClients(){
+  const list=document.getElementById('clientList'); if(!list)return;
+  const sales=getPartnerSales();
+  const byClient={};
+  sales.forEach(s=>{(byClient[s.clientId] ||= []).push(s);});
+  list.innerHTML=Object.entries(byClient).map(([clientId,items],idx)=>{
+    const c=axMaps.clients[clientId];
+    const revenue=items.reduce((sum,s)=>sum+s.revenueM,0);
+    const hyps=axData.hypotheses.filter(h=>h.partnerId===currentPartnerId&&h.clientId===clientId&&(selectedRole==='partner'||h.role===selectedRole));
+    const bought=items.map(s=>`<div class="ali"><div class="ald"></div><div>${s.product.name}<span class="src ${s.source==='Axoft'?'sa':s.source==='Партнёр'?'sp2':'se'}">${s.source}</span></div></div>`).join('');
+    const hypHtml=hyps.map(h=>{
+      const pr=axMaps.products[h.productId], vendor=axMaps.vendors[pr.vendorId];
+      return `<div class="chy"><div><div class="chyp2">${pr.name}</div><div class="chyr">${h.reason} <em>${vendor.name}</em>.</div><button class="chabtn" onclick="togCliAg(this,'${pr.name} — ${c.name}',${h.potentialM})">+ В повестку</button></div><div class="chyv">~${h.potentialM} млн</div></div>`;
+    }).join('') || '<div class="chyr">Нет гипотез для выбранной роли.</div>';
+    return `<div class="clcard"><div class="clh" onclick="togCl(this)"><div><div class="cln"><span class="clnum">${idx+1}</span>${c.name}</div><div class="clm"><span class="cb cbi">${c.industry}</span><span class="cb cbs">${c.employees.toLocaleString('ru-RU')} сотр.</span><span class="cb cbr">${c.city}</span></div></div><div style="display:flex;align-items:center;gap:10px"><div><div class="clrv">${revenue} млн</div><div class="clrl">оборот / воронка</div></div><div class="chev">▼</div></div></div><div class="clbody"><div><div class="bt">Уже куплено / воронка</div>${bought}</div><div><div class="bt">Гипотезы</div><div class="chlist">${hypHtml}</div></div></div></div>`;
+  }).join('');
+}
+
+function renderGaps(){
+  const list=document.getElementById('gapList'); if(!list)return;
+  const gaps=getPartnerSales().filter(s=>s.source==='Партнёр'||s.source==='Внешний источник'||s.status==='Проиграна').slice(0,4);
+  list.innerHTML=gaps.map((s,idx)=>`<div class="gcard" id="dynGap${idx}"><div class="ghd"><div class="gnm">${s.product.name}</div><div class="gsz">~${s.revenueM} млн</div></div><div class="gds">${s.client.name}: источник «${s.source}», статус «${s.status}». Возможность вернуть сделку/следующий этап через Axoft и ${s.vendor.name}.</div><button class="gbtn" onclick="togGap(this,'${s.product.name} — консолидация',${s.revenueM},'dynGap${idx}')">Обсудить</button></div>`).join('');
+}
+
+function renderTrends(){
+  const list=document.getElementById('trendList'); if(!list)return;
+  const trendByRole={
+    partner:[['Возврат продаж через Axoft','Сравнить данные партнёра и Axoft, выбрать 3 сделки для консолидации.'],['UC и ИИ для клиентского сервиса','Платформа Эра, Forbion F7 и SaluteSpeech помогают зайти к ритейлу и медицине.']],
+    security:[['DevSecOps и Container Security','Solar appScreener и Kaspersky Container Security закрывают безопасность разработки.'],['VM / EASM / WAF','Positive Technologies и Alpha Systems дают понятные входы в финансы и e-commerce.']],
+    infra:[['Импортозамещение платформенного стека','Astra Linux, Брест, Postgres Pro, Granulex и СберТех Platform V.'],['DB migration + backup','Postgres Pro Certified и pg_probackup как база миграционных проектов.']],
+    hardware:[['Российский серверный стек','Гравитон и INFERIT для серверов, СХД, АРМ и периферии.'],['Сетевой visibility для ИБ','DS Integrity NG и DS TAP усиливают SOC/NGFW-сценарии.']],
+    industry:[['Промышленная безопасность и ИИ','VizorLabs, Artimate и Kaspersky Antidrone для производственных площадок.'],['MES / APS / ТОиР','АНТ-ЦС и Информатика для выхода из ИТ-разговора в операционный контур.']]
+  };
+  list.innerHTML=(trendByRole[selectedRole]||trendByRole.partner).map((t,idx)=>`<div class="tcard" id="dynTrend${idx}"><div class="tnm">${t[0]}</div><div class="tds">${t[1]}</div><div class="tft">✓ Ролевой тренд для текущей встречи</div><button class="tbtn" onclick="togTrend(this,'${t[0]}',${12+idx*8},'dynTrend${idx}')">Добавить в повестку</button></div>`).join('');
+}
+
+function renderPromos(){
+  const list=document.getElementById('promoList'); if(!list)return;
+  const promos=axData.promotions.filter(p=>p.role===selectedRole||(selectedRole==='partner'&&p.role==='partner'));
+  list.innerHTML=promos.map(p=>{
+    const vendor=axMaps.vendors[p.vendorId], product=axMaps.products[p.productId];
+    return `<div class="promo-card"><div class="tnm"><span>${p.title}</span><span class="tag tg">${p.type}</span></div><div class="promo-meta">${vendor.name} · ${product.name}<br>Срок: до ${p.validTo}. Условия: ${p.condition}</div><div class="promo-ask"><strong>Попросить у вендора:</strong> ${p.askVendor}.<br><strong>Ценность:</strong> ${p.value}</div></div>`;
+  }).join('') || '<div class="hlog">Для выбранной роли нет спецакций.</div>';
+}
+
+function renderSources(){
+  const list=document.getElementById('sourceList'); if(!list)return;
+  document.getElementById('datasetSummary').textContent=`Датасет: ${axData.partners.length} партнёров, ${axData.clients.length} клиентов, ${axData.sales.length} сделок/статусов, ${axData.vendors.length} вендоров, ${axData.products.length} продуктов, ${axData.promotions.length} спецакций.`;
+  list.innerHTML=axData.sources.map(s=>`<div class="source-item"><a href="${s.url}" target="_blank" rel="noopener">${s.title}</a><div>${s.url}</div></div>`).join('');
 }
 
 // ── BACK ──
@@ -883,7 +1060,7 @@ function goBack(){
 // ── SCROLL SPY ──
 function initScrollSpy(){
   if(observer)observer.disconnect();
-  const secs=['sec-ov','sec-hyp','sec-cli','sec-gap','sec-ag'];
+  const secs=['sec-ov','sec-hyp','sec-cli','sec-gap','sec-promo','sec-data','sec-ag'];
   observer=new IntersectionObserver(entries=>{
     entries.forEach(e=>{
       if(e.isIntersecting){
@@ -1030,14 +1207,40 @@ function exportPDF(){
 // ── CHARTS ──
 function initCharts(){
   if(chartR)chartR.destroy();if(chartM)chartM.destroy();
-  chartR=new Chart(document.getElementById('cR').getContext('2d'),{type:'bar',data:{labels:['Q2 2025','Q3 2025','Q4 2025','Q1 2026 факт'],datasets:[{data:[82,98,145,8.76],backgroundColor:['#b3e8fb','#b3e8fb','#00adef','#b3e8fb'],borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'#f0f2f5'},ticks:{font:{size:10}}},x:{grid:{display:false},ticks:{font:{size:10}}}}}});
-  chartM=new Chart(document.getElementById('cM').getContext('2d'),{type:'doughnut',data:{labels:['ИБ-ПО','Инфраструктура','Hardware','Лицензии ОС'],datasets:[{data:[42,28,18,12],backgroundColor:['#00adef','#00b0bd','#00b27c','#1e2849'],borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:10},padding:8,boxWidth:10}}}}});
+  const sales=getPartnerSales();
+  const periods=['2025-Q2','2025-Q3','2025-Q4','2026-Q1','2026-Q2'];
+  const rev=periods.map(p=>sales.filter(s=>s.period===p).reduce((sum,s)=>sum+s.revenueM,0));
+  const dirs=['ИБ','Инфраструктура','Оборудование','Промышленное ПО','ИИ','UC','БАС','DevSecOps'];
+  const dirVals=dirs.map(d=>sales.filter(s=>s.direction===d||s.product.category.includes(d)).reduce((sum,s)=>sum+s.revenueM,0));
+  const zipped=dirs.map((d,i)=>[d,dirVals[i]]).filter(x=>x[1]>0);
+  chartR=new Chart(document.getElementById('cR').getContext('2d'),{type:'bar',data:{labels:periods,datasets:[{data:rev,backgroundColor:['#b3e8fb','#b3e8fb','#00adef','#00b0bd','#00b27c'],borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'#f0f2f5'},ticks:{font:{size:10}}},x:{grid:{display:false},ticks:{font:{size:10}}}}}});
+  chartM=new Chart(document.getElementById('cM').getContext('2d'),{type:'doughnut',data:{labels:zipped.map(x=>x[0]),datasets:[{data:zipped.map(x=>x[1]),backgroundColor:['#00adef','#00b0bd','#00b27c','#1e2849','#6b7280','#14b8a6','#0ea5e9','#64748b'],borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:10},padding:8,boxWidth:10}}}}});
 }
 
 // ── TOAST ──
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
 
+renderPartnerOptions();
 renderAg();
+window.addEventListener('load',()=>{
+  const params=new URLSearchParams(location.search);
+  const autoPartner=params.get('partner');
+  const autoRole=params.get('role');
+  if(autoRole&&roleScenarios[autoRole]){
+    selectedRole=autoRole;
+    document.querySelectorAll('.role-btn').forEach(b=>b.classList.toggle('on',b.dataset.role===autoRole));
+  }
+  if(autoPartner&&axMaps.partners[autoPartner]){
+    currentPartnerId=autoPartner;
+    partner=axMaps.partners[autoPartner].name;
+    document.getElementById('pInput').value=partner;
+    document.getElementById('genBtn').disabled=false;
+  }
+  if(params.get('auto')==='1'&&partner){
+    prepareReportHeaders();
+    showReport();
+  }
+});
 </script>
 </body>
 </html>
