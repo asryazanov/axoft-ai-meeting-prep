@@ -116,7 +116,14 @@ const hypothesisRows = dataset.hypotheses.map((h) => ({
   score_simplicity: scoreHypothesis(h).simplicityScore,
   score_strategic: scoreHypothesis(h).strategicScore,
   source: h.source,
-  reason: h.reason
+  reason: h.reason,
+  use_case: h.useCase || "",
+  trigger: h.trigger || "",
+  decision_maker: h.decisionMaker || "",
+  first_step: h.firstStep || "",
+  why_partner_can_sell: h.whyPartner || "",
+  why_client_ready: h.whyClient || "",
+  avoid: h.avoid || ""
 }));
 
 const qualityRows = dataset.partners.map((p) => {
@@ -224,8 +231,10 @@ writeSheet("06_Спецакции", [
 writeSheet("07_Гипотезы", [
   "hypothesis_id", "partner", "role", "client", "industry", "vendor", "product",
   "priority", "potential_m_rub", "score_total", "score_potential", "score_probability",
-  "score_urgency", "score_simplicity", "score_strategic", "source", "reason"
-], hypothesisRows, [90, 220, 180, 240, 130, 170, 220, 80, 110, 90, 90, 90, 90, 90, 90, 150, 420]);
+  "score_urgency", "score_simplicity", "score_strategic", "source", "reason",
+  "use_case", "trigger", "decision_maker", "first_step", "why_partner_can_sell",
+  "why_client_ready", "avoid"
+], hypothesisRows, [90, 220, 180, 240, 130, 170, 220, 80, 110, 90, 90, 90, 90, 90, 90, 150, 420, 300, 280, 220, 300, 320, 320, 280]);
 
 writeSheet("08_Источники", [
   "id", "title", "url"
