@@ -158,6 +158,31 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray);color:va
 .brief-action{border:1px solid var(--border);background:white;border-radius:20px;padding:6px 12px;font-size:11px;font-weight:700;color:var(--mid);cursor:pointer;font-family:inherit;transition:.2s;}
 .brief-action:hover{border-color:var(--blue);color:var(--blue);}
 .brief-action.primary{background:var(--blue);border-color:var(--blue);color:white;}
+.prep-rail{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-bottom:14px;}
+.prep-step{background:white;border:1px solid var(--border);border-radius:8px;padding:10px 12px;box-shadow:0 1px 4px var(--dark8);}
+.prep-step.done{border-color:rgba(0,178,124,.45);background:linear-gradient(180deg,#fff,#f0fdf8);}
+.prep-n{font-size:11px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px;}
+.prep-t{font-size:12px;color:var(--dark);font-weight:800;line-height:1.35;}
+.view-toggle{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;}
+.view-btn{padding:6px 12px;border-radius:20px;border:1px solid var(--border);background:white;color:var(--mid);font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;}
+.view-btn.on{background:var(--dark);border-color:var(--dark);color:white;}
+.deep-only{display:block;}
+.quick-mode .deep-only{display:none!important;}
+.playbook-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.playbook-card{background:var(--gray);border-radius:8px;padding:12px;border-left:3px solid var(--blue);}
+.playbook-card:nth-child(2){border-left-color:var(--green);}
+.playbook-card:nth-child(3){border-left-color:var(--teal);}
+.playbook-card:nth-child(4){border-left-color:var(--dark);}
+.playbook-label{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px;}
+.playbook-text{font-size:12px;color:var(--mid);line-height:1.5;}
+.prep-checklist{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.check-item{display:flex;align-items:flex-start;gap:8px;background:var(--gray);border-radius:8px;padding:9px 10px;font-size:12px;color:var(--mid);line-height:1.4;}
+.check-dot{width:18px;height:18px;border-radius:50%;background:var(--blue10);color:#0077aa;font-weight:800;font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.include-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:12px;color:var(--muted);font-weight:700;}
+.include-row input{width:15px;height:15px;}
+.hyp-edit{width:100%;border:1px solid var(--border);border-radius:7px;padding:8px 10px;font-family:inherit;font-size:12px;color:var(--mid);line-height:1.45;background:white;resize:vertical;margin-top:8px;}
+.status-select{border:1px solid var(--border);border-radius:18px;padding:4px 8px;font-size:11px;color:var(--mid);font-family:inherit;background:white;}
+.talk-box{margin-top:8px;background:#fff7ed;border-radius:7px;padding:8px 10px;font-size:12px;color:#8a4a00;line-height:1.45;}
 
 /* kpi */
 .krow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px;}
@@ -399,7 +424,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray);color:va
 /* mobile */
 @media(max-width:640px){
   .krow{grid-template-columns:1fr 1fr;}
-  .crow,.tlist,.qgrid,.scenario-grid,.source-list,.promo-list,.quality-grid,.brief-grid{grid-template-columns:1fr;}
+  .crow,.tlist,.qgrid,.scenario-grid,.source-list,.promo-list,.quality-grid,.brief-grid,.prep-rail,.playbook-grid,.prep-checklist{grid-template-columns:1fr;}
   .brief-head{grid-template-columns:1fr;}
   .brief-score{text-align:left;}
   .role-grid{grid-template-columns:1fr 1fr;}
@@ -539,6 +564,17 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray);color:va
   <div class="rc">
     <div class="ptitle"><h1 id="repT"></h1><span id="repDate"></span></div>
 
+    <div class="prep-rail">
+      <div class="prep-step done"><div class="prep-n">1 · Роль</div><div class="prep-t" id="prepRole">Партнёрский менеджер</div></div>
+      <div class="prep-step done"><div class="prep-n">2 · Данные</div><div class="prep-t" id="prepData">Проверить качество</div></div>
+      <div class="prep-step done"><div class="prep-n">3 · Гипотезы</div><div class="prep-t" id="prepHyps">Выбрать 3 возможности</div></div>
+      <div class="prep-step done"><div class="prep-n">4 · Пакет</div><div class="prep-t">PDF / лист встречи</div></div>
+    </div>
+    <div class="view-toggle">
+      <button class="view-btn on" id="quickBtn" onclick="setPrepMode('quick')">Быстрая подготовка 5 мин</button>
+      <button class="view-btn" id="deepBtn" onclick="setPrepMode('deep')">Глубокая подготовка</button>
+    </div>
+
     <div class="brief" id="decisionBrief">
       <div class="brief-head">
         <div>
@@ -568,6 +604,18 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray);color:va
         </div>
       </div>
       <div class="brief-actions" id="briefActions"></div>
+    </div>
+
+    <div class="card">
+      <div class="ctit"><div class="ico" style="background:var(--teal10)">▶</div>Ролевой сценарий</div>
+      <div class="csub" id="playbookSub">Что именно должен сделать пользователь в выбранной роли.</div>
+      <div class="playbook-grid" id="playbookGrid"></div>
+    </div>
+
+    <div class="card deep-only internal-only">
+      <div class="ctit"><div class="ico" style="background:var(--green10)">✓</div>Проверь перед встречей</div>
+      <div class="csub">Слабые места данных, что дозагрузить и что уточнить у партнёра до разговора.</div>
+      <div class="prep-checklist" id="prepChecklist"></div>
     </div>
 
     <!-- progress -->
@@ -814,6 +862,7 @@ let cntInterval=null;
 let selectedRole='partner';
 let currentPartnerId='p01';
 let docMode='internal';
+let prepMode='quick';
 const axData=window.AX_DATA||{partners:[],clients:[],vendors:[],products:[],sales:[],promotions:[],hypotheses:[],sources:[],roles:[]};
 const mapById=(arr)=>Object.fromEntries((arr||[]).map(x=>[x.id,x]));
 const axMaps={
@@ -869,6 +918,48 @@ const roleScenarios={
     templates:['OT Security для АСУ ТП','MES/CPM вместо разрозненных систем','КИИ compliance','ITAM/UEM для производственных площадок'],
     experts:'Отраслевой BDM, SDM ИБ, SDM инфраструктуры, эксперт по промышленным решениям',
     outcome:'Ожидаемый результат: отраслевой план развития партнёра и пакет кейсов для первых клиентов.'
+  }
+};
+const rolePlaybooks={
+  partner:{
+    job:'Собрать план роста: вернуть оборот через Axoft, выбрать cross-sell и зафиксировать next steps.',
+    structure:['План роста партнёра','Белые пятна и возврат оборота','Cross-sell по клиентам','Вендорские активности'],
+    canSell:'У партнёра широкая клиентская база и уже есть продажи нескольких классов решений, значит проще обсуждать расширение, а не холодный вход.',
+    clientReady:'Клиенты уже покупали смежные продукты или есть внешние сигналы бюджета/перехода.',
+    avoid:['Не предлагать узкие технические продукты без владельца со стороны SDM','Не перегружать встречу длинным списком вендоров','Не показывать внутреннюю маржу в партнёрской версии'],
+    checklist:['Проверить продажи партнёра вне Axoft','Выбрать 3 cross-sell гипотезы','Подготовить вопрос про условия другого дистрибутора','Запросить у вендора MDF или демо']
+  },
+  security:{
+    job:'Найти 2–3 ИБ-сделки с понятным драйвером: КИИ, DevSecOps, XDR/endpoint, network security или VM/WAF.',
+    structure:['Карта ИБ-поверхности','Приоритетные ИБ-гипотезы','Регуляторные/архитектурные драйверы','Что запросить у вендора'],
+    canSell:'Партнёр уже продаёт ИБ или работает с клиентами, у которых есть КИИ, SOC, веб-периметр или разработка.',
+    clientReady:'Есть база endpoint/IDM/WAF/DevSecOps, открытая воронка, КИИ или публичные веб-сервисы.',
+    avoid:['Не предлагать ИБ-класс без события или архитектурного следующего шага','Не мешать AppSec, сеть и КИИ в одну гипотезу','Не давать партнёру внутренние расхождения по источникам'],
+    checklist:['Проверить наличие ИБ-компетенции партнёра','Отметить КИИ/АСУ ТП/публичный web','Подготовить пресейл-вопросы','Выбрать акцию: пилот, аудит или демо']
+  },
+  infra:{
+    job:'Собрать маршрут импортозамещения: ОС, СУБД, виртуализация, backup, офисное ПО, platform/middleware.',
+    structure:['Карта инфраструктурного стека','Миграционные пакеты','Зависимости и риски','План обследования'],
+    canSell:'Партнёр уже ведёт инфраструктурные проекты или продаёт оборудование, значит может зайти через миграцию и обследование.',
+    clientReady:'Есть закупки ОС/СУБД/серверов, импортозамещение или открытая воронка по платформенному стеку.',
+    avoid:['Не предлагать миграцию без оценки текущего стека','Не начинать с полного замещения всего сразу','Не предлагать СУБД без владельца БД/архитектора'],
+    checklist:['Проверить текущие ОС/СУБД/виртуализацию','Выбрать миграционный пакет','Запросить архитектора вендора','Сформировать список данных для обследования']
+  },
+  hardware:{
+    job:'Найти аппаратные проекты: серверы, СХД, АРМ, сети, периферия и связать их с ПО/ИБ-проектами.',
+    structure:['Карта аппаратных классов','Refresh/расширение инфраструктуры','Связка hardware + ПО','Запрос sizing/лизинга'],
+    canSell:'Партнёр уже работает с инфраструктурой или клиентами с CAPEX-проектами, где нужен sizing и условия поставки.',
+    clientReady:'Есть серверные закупки, СХД, АРМ, сетевой visibility или проекты импортозамещения.',
+    avoid:['Не предлагать железо без бизнес-события или sizing','Не смешивать серверы и АРМ в одну сделку','Не обещать сроки поставки без проверки наличия'],
+    checklist:['Проверить класс оборудования','Оценить размер проекта','Запросить sizing и демо-парк','Проверить лизинг/trade-in']
+  },
+  industry:{
+    job:'Подготовить отраслевой разговор по промышленности: АСУ ТП, MES/APS, ТОиР, видеоаналитика, антидрон, цифровое производство.',
+    structure:['Отраслевая карта клиентов','Производственные use cases','КИИ/АСУ ТП и промышленная безопасность','План пилота'],
+    canSell:'Партнёр уже имеет промышленных клиентов или инфраструктурные входы, которые можно расширить до производственных сценариев.',
+    clientReady:'У клиента производственные площадки, АСУ ТП, промышленная безопасность, ТОиР или цифровое производство.',
+    avoid:['Не предлагать отраслевой продукт только ИТ-директору без бизнес-заказчика','Не начинать с платформы без кейса','Не предлагать БАС/антидрон без объекта и периметра'],
+    checklist:['Определить производственный use case','Проверить наличие АСУ ТП/КИИ','Подготовить отраслевой кейс','Запросить воркшоп с вендором']
   }
 };
 
@@ -1056,6 +1147,14 @@ function toggleDocMode(){
   toast(docMode==='partner'?'Партнёрская версия: внутренние данные скрыты':'Внутренняя версия: все данные показаны');
 }
 
+function setPrepMode(mode){
+  prepMode=mode;
+  document.body.classList.toggle('quick-mode',mode==='quick');
+  document.getElementById('quickBtn')?.classList.toggle('on',mode==='quick');
+  document.getElementById('deepBtn')?.classList.toggle('on',mode==='deep');
+  toast(mode==='quick'?'Быстрый режим: только главное':'Глубокий режим: показываю детали');
+}
+
 function updateReportFromDataset(){
   if(!axData.partners.length)return;
   const p=axMaps.partners[currentPartnerId]||axData.partners[0];
@@ -1094,6 +1193,8 @@ function updateReportFromDataset(){
   renderSources();
   renderQualityAndReconciliation();
   renderDecisionBrief();
+  renderPlaybook();
+  renderPrepChecklist();
   renderAg();
   try{if(chartR||chartM)initCharts();}catch(e){}
 }
@@ -1106,8 +1207,8 @@ function renderHypotheses(){
     const pr=h.priority===1?'p1':h.priority===2?'p2':'p3';
     const score=scoreHypothesis(h);
     return `<div class="hcard ${pr}" data-pr="${pr}" data-pot="${h.potentialM}" data-title="${product.name} — ${client.name}">
-      <div><div class="hp">${product.name}</div><div class="hv">${vendor.name} · ${client.name} · ${client.industry}</div><div class="hlog"><strong>Логика:</strong> ${h.reason}</div><div class="tags"><span class="tag tb">${product.category}</span><span class="tag tg internal-only">${h.source}</span><span class="tag to">Потенциал ${h.potentialM} млн</span></div><div class="score-wrap"><div class="score-head"><span>Score: ${score.total}/100</span><span class="internal-only">потенциал ${score.potentialScore} · вероятность ${score.probabilityScore} · срочность ${score.urgencyScore}</span></div><div class="score-bar"><div class="score-fill" style="width:${score.total}%"></div></div></div></div>
-      <div class="hr"><div class="pb ${pr}">Приоритет ${h.priority}</div><div class="pot">Потенциал<strong>${h.potentialM} млн</strong>2026</div><button class="abtn" onclick="togAg(this)">+ В повестку</button></div>
+      <div><label class="include-row"><input type="checkbox" checked onchange="this.closest('.hcard').classList.toggle('pdf-skip',!this.checked)">Включить в PDF</label><div class="hp">${product.name}</div><div class="hv">${vendor.name} · ${client.name} · ${client.industry}</div><div class="hlog"><strong>Логика:</strong> ${h.reason}</div><textarea class="hyp-edit" rows="2">${product.name} для ${client.name}: ${h.reason}</textarea><div class="talk-box"><strong>Что сказать партнёру:</strong> У нас есть конкретный вход по ${client.name}: ${product.category.toLowerCase()} уже логично ложится на текущие сигналы. Давайте выберем владельца и проверим интерес клиента.</div><div class="tags"><span class="tag tb">${product.category}</span><span class="tag tg internal-only">${h.source}</span><span class="tag to">Потенциал ${h.potentialM} млн</span></div><div class="score-wrap"><div class="score-head"><span>Score: ${score.total}/100</span><span class="internal-only">потенциал ${score.potentialScore} · вероятность ${score.probabilityScore} · срочность ${score.urgencyScore}</span></div><div class="score-bar"><div class="score-fill" style="width:${score.total}%"></div></div></div></div>
+      <div class="hr"><select class="status-select"><option>черновик</option><option>подтверждено SDM</option><option>готово для партнёра</option></select><div class="pb ${pr}">Приоритет ${h.priority}</div><div class="pot">Потенциал<strong>${h.potentialM} млн</strong>2026</div><button class="abtn" onclick="togAg(this)">+ В повестку</button></div>
     </div>`;
   }).join('') || '<div class="hlog">Для выбранной роли пока нет гипотез. Переключите роль или партнёра.</div>';
 }
@@ -1219,6 +1320,36 @@ function renderDecisionBrief(){
 function addBriefHypothesis(title,pot){
   if(!agItems.some(i=>i.title===title)){agItems.push({title,pot,type:'partner'});totalPot+=pot;updateCtr();renderAg();toast('✓ Добавлено в повестку');}
   else toast('Уже в повестке');
+}
+
+function renderPlaybook(){
+  const pb=rolePlaybooks[selectedRole]||rolePlaybooks.partner;
+  const grid=document.getElementById('playbookGrid'); if(!grid)return;
+  document.getElementById('playbookSub').textContent=pb.job;
+  document.getElementById('prepRole').textContent=roleScenarios[selectedRole].title;
+  const q=getQuality();
+  document.getElementById('prepData').textContent=`Качество ${q.overall}%`;
+  document.getElementById('prepHyps').textContent=`${roleHypotheses().length} возможностей`;
+  grid.innerHTML=[
+    ['Структура отчёта',pb.structure.join(' → ')],
+    ['Почему партнёр может продать',pb.canSell],
+    ['Почему клиент готов купить',pb.clientReady],
+    ['Анти-рекомендации',pb.avoid.join('; ')]
+  ].map(([label,text])=>`<div class="playbook-card"><div class="playbook-label">${label}</div><div class="playbook-text">${text}</div></div>`).join('');
+}
+
+function renderPrepChecklist(){
+  const pb=rolePlaybooks[selectedRole]||rolePlaybooks.partner;
+  const q=getQuality();
+  const recon=getReconciliation().filter(r=>r.status!=='Есть у Axoft, нет файла партнёра');
+  const missing=[];
+  if(q.partnerFileCoverage<30)missing.push('дозагрузить или уточнить файл партнёра');
+  if(q.pipelineCoverage<30)missing.push('уточнить открытую воронку и пилоты');
+  if(recon.length)missing.push('разобрать расхождения по источникам');
+  missing.push('проверить сертификации и наличие пресейла партнёра');
+  const items=[...pb.checklist,...missing].slice(0,8);
+  const el=document.getElementById('prepChecklist'); if(!el)return;
+  el.innerHTML=items.map((x,i)=>`<div class="check-item"><div class="check-dot">${i+1}</div><div>${x}</div></div>`).join('');
 }
 
 // ── BACK ──
@@ -1378,6 +1509,8 @@ function copySummary(){navigator.clipboard.writeText(document.getElementById('su
 function exportPDF(){
   toast('Подготавливаю PDF...');
   document.body.classList.toggle('partner-mode',docMode==='partner');
+  document.querySelectorAll('.pdf-skip').forEach(el=>el.dataset.oldDisplay=el.style.display||'');
+  document.querySelectorAll('.pdf-skip').forEach(el=>el.style.display='none');
   const closedBodies=[];
   document.querySelectorAll('.clbody').forEach(b=>{
     if(!b.classList.contains('open')){closedBodies.push(b);b.classList.add('open');b.previousElementSibling.querySelector('.chev').style.transform='rotate(180deg)';}
@@ -1386,6 +1519,7 @@ function exportPDF(){
     window.print();
     setTimeout(()=>{
       closedBodies.forEach(b=>{b.classList.remove('open');b.previousElementSibling.querySelector('.chev').style.transform='';});
+      document.querySelectorAll('.pdf-skip').forEach(el=>{el.style.display=el.dataset.oldDisplay||'';delete el.dataset.oldDisplay;});
     },500);
   },300);
 }
@@ -1417,6 +1551,7 @@ window.addEventListener('load',()=>{
     document.querySelectorAll('.role-btn').forEach(b=>b.classList.toggle('on',b.dataset.role===autoRole));
   }
   if(params.get('mode')==='partner')toggleDocMode();
+  if(params.get('prep')==='deep')setPrepMode('deep');
   if(autoPartner&&axMaps.partners[autoPartner]){
     currentPartnerId=autoPartner;
     partner=axMaps.partners[autoPartner].name;
